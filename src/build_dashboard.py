@@ -228,13 +228,19 @@ def build_dashboard() -> str:
         "stat_num": stat_tests["numeric_mann_whitney_tests"][:10],
         "inference": portal_params,
     }
-    payload_json = json.dumps(payload, separators=(",", ":"))
+    payload_json = (
+        json.dumps(payload, separators=(",", ":"))
+        .replace("<", "\\u003c")
+        .replace(">", "\\u003e")
+        .replace("&", "\\u0026")
+    )
 
     html = f"""<!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';" />
 <link rel="icon" href="data:," />
 <title>Workforce Attrition Intelligence — Sequential Judge Portal</title>
 <style>
@@ -980,7 +986,7 @@ def build_dashboard() -> str:
         <div class="card">
           <div class="card-title">Configure Hypothetical Cohort Scenario <span class="tag">Live Parameters</span></div>
           <div class="sim-grid">
-            <div class="fg" style="grid-column:span 2;"><label>Scenario Label</label><input type="text" id="pName" value="Custom Scenario" /></div>
+            <div class="fg" style="grid-column:span 2;"><label>Scenario Label</label><input type="text" id="pName" value="Custom Scenario" maxlength="60" /></div>
             <div class="fg"><label>Job Role</label><select id="pRole" onchange="runLivePredictor()"></select></div>
             <div class="fg"><label>Department</label><select id="pDept" onchange="runLivePredictor()"><option>Sales</option><option>Research & Development</option><option>Human Resources</option></select></div>
             <div class="fg"><label>OverTime</label><select id="pOT" onchange="runLivePredictor()"><option value="Yes">Yes</option><option value="No">No</option></select></div>
@@ -1029,7 +1035,7 @@ def build_dashboard() -> str:
             <button class="preset-btn" onclick="applyPolicyPreset('equity_raise')">Pay + Stock Equity</button>
             <button class="preset-btn" onclick="applyPolicyPreset('comprehensive')">Comprehensive Pack</button>
           </div>
-          <div class="fg" style="margin-bottom:12px;"><label>Policy Simulation Name</label><input type="text" id="polName" value="Custom Retention Policy Pack" /></div>
+          <div class="fg" style="margin-bottom:12px;"><label>Policy Simulation Name</label><input type="text" id="polName" value="Custom Retention Policy Pack" maxlength="60" /></div>
           <div class="fg" style="margin-bottom:12px;"><label>Relieve Chronic OverTime (% of OverTime Staff): <strong id="polOTLbl">50%</strong></label><input type="range" id="polOT" min="0" max="100" step="10" value="50" oninput="runPolicySim()" /></div>
           <div class="fg" style="margin-bottom:12px;"><label>Raise Pay for Sub-$4,500 Staff (+%): <strong id="polIncLbl">10%</strong></label><input type="range" id="polInc" min="0" max="25" step="5" value="10" oninput="runPolicySim()" /></div>
           <div class="fg" style="margin-bottom:12px;"><label>Grant Stock Option Level 1 to Level-0 Staff (% Covered): <strong id="polStkLbl">50%</strong></label><input type="range" id="polStk" min="0" max="100" step="25" value="50" oninput="runPolicySim()" /></div>
@@ -1071,9 +1077,9 @@ def build_dashboard() -> str:
             </div>
             <input type="range" id="tSlider" min="0.15" max="0.80" step="0.01" value="{champ_t_opt:.3f}" oninput="updateROI()" />
             <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:10px;">
-              <div class="fg"><label>Replace Cost ($)</label><input type="number" id="cRep" value="15000" step="1000" oninput="updateROI()" /></div>
-              <div class="fg"><label>Support Cost ($)</label><input type="number" id="cInt" value="1500" step="250" oninput="updateROI()" /></div>
-              <div class="fg"><label>Success Rate (%)</label><input type="number" id="cSucc" value="35" min="5" max="90" step="5" oninput="updateROI()" /></div>
+              <div class="fg"><label>Replace Cost ($)</label><input type="number" id="cRep" value="15000" min="0" step="1000" oninput="updateROI()" /></div>
+              <div class="fg"><label>Support Cost ($)</label><input type="number" id="cInt" value="1500" min="0" step="250" oninput="updateROI()" /></div>
+              <div class="fg"><label>Success Rate (%)</label><input type="number" id="cSucc" value="35" min="0" max="100" step="5" oninput="updateROI()" /></div>
             </div>
           </div>
           <div class="kpi-row" style="grid-template-columns:repeat(3,1fr); margin-bottom:10px;">
@@ -1146,11 +1152,20 @@ const TIP = document.getElementById('svgTooltip');
 const STAGE_COUNT = 7;
 let curStage = 0;
 
+function escHtml(v) {{
+  return String(v ?? '').replace(/[&<>"']/g, ch => ({{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}}[ch]));
+}}
+
 function showTip(e, html) {{
   TIP.innerHTML = html;
   TIP.style.display = 'block';
   TIP.style.left = Math.min(window.innerWidth - 270, e.clientX + 14) + 'px';
   TIP.style.top = Math.min(window.innerHeight - 90, e.clientY + 14) + 'px';
+}}
+function showDataTip(e, el) {{
+  const lbl = escHtml(el.getAttribute('data-lbl') || '');
+  const val = escHtml(el.getAttribute('data-val') || '');
+  showTip(e, `${{lbl}}: <b>${{val}}</b>`);
 }}
 function hideTip() {{ TIP.style.display = 'none'; }}
 
@@ -1172,18 +1187,20 @@ function toggleTheme() {{
 }}
 
 function switchSimPane(id, btn) {{
+  const target = document.getElementById(id);
+  if (!target) return;
   document.querySelectorAll('.sim-pane').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.sim-tab').forEach(b => b.classList.remove('active'));
-  document.getElementById(id).classList.add('active');
+  target.classList.add('active');
   if (btn) btn.classList.add('active');
 }}
 
 function initControls() {{
   const depts = ['ALL', ...Array.from(new Set(D.records.map(r => r.d))).sort()];
   const roles = Array.from(new Set(D.records.map(r => r.jr))).sort();
-  document.getElementById('fDept').innerHTML = depts.map(x => `<option value="${{x}}">${{x==='ALL'?'All Departments':x}}</option>`).join('');
-  document.getElementById('fRole').innerHTML = ['ALL', ...roles].map(x => `<option value="${{x}}">${{x==='ALL'?'All Job Roles':x}}</option>`).join('');
-  document.getElementById('pRole').innerHTML = roles.map(x => `<option value="${{x}}" ${{x==='Sales Representative'?'selected':''}}>${{x}}</option>`).join('');
+  document.getElementById('fDept').innerHTML = depts.map(x => `<option value="${{escHtml(x)}}">${{x==='ALL'?'All Departments':escHtml(x)}}</option>`).join('');
+  document.getElementById('fRole').innerHTML = ['ALL', ...roles].map(x => `<option value="${{escHtml(x)}}">${{x==='ALL'?'All Job Roles':escHtml(x)}}</option>`).join('');
+  document.getElementById('pRole').innerHTML = roles.map(x => `<option value="${{escHtml(x)}}" ${{x==='Sales Representative'?'selected':''}}>${{escHtml(x)}}</option>`).join('');
 }}
 
 function resetFilters() {{
@@ -1230,12 +1247,13 @@ function drawDonut(elId, slices, innerRatio=0.58, centerTitle='') {{
 function renderBars(elId, items, maxV, colorFn) {{
   const el = document.getElementById(elId);
   if (!items.length) {{ el.innerHTML = '<p style="color:var(--muted)">No records.</p>'; return; }}
+  const denom = Math.max(1e-9, Number(maxV) || 1);
   el.innerHTML = items.map(it => {{
-    const pct = Math.max(0, Math.min(100, (it.val / maxV) * 100));
-    return `<div class="bar-row" onmousemove="showTip(event, '${{it.label}}: <b>${{it.text}}</b>')" onmouseout="hideTip()">
-      <div class="bar-lbl" title="${{it.label}}">${{it.label}}</div>
+    const pct = Math.max(0, Math.min(100, ((Number(it.val) || 0) / denom) * 100));
+    return `<div class="bar-row" data-lbl="${{escHtml(it.label)}}" data-val="${{escHtml(it.text)}}" onmousemove="showDataTip(event, this)" onmouseout="hideTip()">
+      <div class="bar-lbl" title="${{escHtml(it.label)}}">${{escHtml(it.label)}}</div>
       <div class="bar-trk"><div class="bar-fill" style="width:${{pct.toFixed(1)}}%;background:${{colorFn(it.val, it)}};"></div></div>
-      <div class="bar-val">${{it.text}}</div>
+      <div class="bar-val">${{escHtml(it.text)}}</div>
     </div>`;
   }}).join('');
 }}
@@ -1448,8 +1466,32 @@ function renderStage4And5() {{
 }}
 
 /* Exact Sklearn Linear + GroupRelative Scoring Function */
-function scoreRecord(rec) {{
+function numClamp(v, lo, hi, fallback) {{
+  const n = Number(v);
+  return Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : fallback;
+}}
+function scoreRecord(rawRec) {{
   const inf = D.inference, gb = inf.group_baselines;
+  const rec = {{
+    ...rawRec,
+    age: numClamp(rawRec.age, 18, 100, 18),
+    inc: numClamp(rawRec.inc, 0, 1000000, 0),
+    ten: numClamp(rawRec.ten, 0, 80, 0),
+    twy: numClamp(rawRec.twy, 0, 80, 0),
+    ysp: numClamp(rawRec.ysp, 0, 80, 0),
+    yir: numClamp(rawRec.yir, 0, 80, 0),
+    ywm: numClamp(rawRec.ywm, 0, 80, 0),
+    ncw: numClamp(rawRec.ncw, 0, 50, 0),
+    dist: numClamp(rawRec.dist, 0, 500, 0),
+    lvl: numClamp(rawRec.lvl, 1, 5, 1),
+    js: numClamp(rawRec.js, 1, 4, 3),
+    es: numClamp(rawRec.es, 1, 4, 3),
+    rs: numClamp(rawRec.rs, 1, 4, 3),
+    ji: numClamp(rawRec.ji, 1, 4, 3),
+    wlb: numClamp(rawRec.wlb, 1, 4, 3),
+    stk: numClamp(rawRec.stk, 0, 3, 0),
+    edu: numClamp(rawRec.edu, 1, 5, 3),
+  }};
   const ot = rec.ot==='Yes' ? 1.0 : 0.0;
   const tv = rec.bt==='Non-Travel' ? 0.0 : (rec.bt==='Travel_Rarely' ? 1.0 : 2.0);
   const ovSat = (rec.es + rec.js + rec.rs + rec.wlb) / 4.0;
@@ -1505,14 +1547,15 @@ function scoreRecord(rec) {{
       contribs.push({{name:oheCol, val:c}});
     }}
   }});
-  return {{ prob: 1.0 / (1.0 + Math.exp(-z)), contribs }};
+  const zClamped = Math.max(-50, Math.min(50, z));
+  return {{ prob: 1.0 / (1.0 + Math.exp(-zClamped)), contribs }};
 }}
 
 /* SIM A: Cohort Scenario & Multi-Simulation Compare */
 function readCurrentCohortInputs() {{
-  const ten = +document.getElementById('pTen').value;
+  const ten = numClamp(document.getElementById('pTen').value, 0, 60, 0);
   return {{
-    name: document.getElementById('pName').value.trim() || 'Custom Scenario',
+    name: (document.getElementById('pName').value.trim() || 'Custom Scenario').slice(0, 60),
     d: document.getElementById('pDept').value, jr: document.getElementById('pRole').value,
     ef: 'Life Sciences', ot: document.getElementById('pOT').value, bt: document.getElementById('pTravel').value,
     ms: document.getElementById('pMar').value, g: 'Male', edu: 3,
@@ -1587,8 +1630,8 @@ function buildDefaultCohortSims() {{
 }}
 function resetCohortSims() {{ savedCohortSims = buildDefaultCohortSims(); renderCohortSims(); }}
 function loadCohortSim(idx) {{
+  if (!Number.isInteger(idx) || idx < 0 || idx >= savedCohortSims.length) return;
   const s = savedCohortSims[idx];
-  if (!s) return;
   const r = s.rec;
   document.getElementById('pName').value = s.label || r.name || 'Loaded Scenario';
   document.getElementById('pRole').value = r.jr; document.getElementById('pDept').value = r.d;
@@ -1603,10 +1646,15 @@ function loadCohortSim(idx) {{
 }}
 function saveCohortSimulation() {{
   const rec = readCurrentCohortInputs();
+  if (savedCohortSims.length >= 20) savedCohortSims.shift();
   savedCohortSims.push({{label: rec.name, rec, prob: scoreRecord(rec).prob}});
   renderCohortSims();
 }}
-function removeCohortSim(idx) {{ savedCohortSims.splice(idx, 1); renderCohortSims(); }}
+function removeCohortSim(idx) {{
+  if (!Number.isInteger(idx) || idx < 0 || idx >= savedCohortSims.length) return;
+  savedCohortSims.splice(idx, 1);
+  renderCohortSims();
+}}
 function renderCohortSims() {{
   document.getElementById('simCountTag').textContent = `${{savedCohortSims.length}} Saved Simulations`;
   if (!savedCohortSims.length) {{ document.getElementById('cohortSimChart').innerHTML=''; document.getElementById('cohortSimCards').innerHTML='<p style="color:var(--muted)">No saved simulations yet.</p>'; return; }}
@@ -1621,7 +1669,7 @@ function renderCohortSims() {{
     const isBest = s.prob === minProb && savedCohortSims.length > 1;
     return `<div class="sim-card ${{isBest?'best':''}}">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;">
-        <strong style="font-size:0.86rem;">${{s.label}}</strong>
+        <strong style="font-size:0.86rem;">${{escHtml(s.label)}}</strong>
         <div style="display:flex;gap:4px;flex-shrink:0;">
           <button class="btn" style="padding:1px 7px;font-size:0.72rem;" onclick="loadCohortSim(${{i}})" title="Load parameters into sliders">Load</button>
           <button class="btn" style="padding:1px 7px;font-size:0.72rem;" onclick="removeCohortSim(${{i}})" title="Remove scenario">&times;</button>
@@ -1632,7 +1680,7 @@ function renderCohortSims() {{
         ${{i>0 ? `<span style="font-size:0.78rem;color:${{delta<=0?'var(--sage)':'var(--terracotta)'}};">(${{delta>=0?'+':''}}${{delta.toFixed(1)}} pts)</span>` : '<span class="tag">Baseline</span>'}}
       </div>
       <div style="font-size:0.76rem;color:var(--muted);">
-        ${{s.rec.jr}} &bull; OT: ${{s.rec.ot}} &bull; Stock: ${{s.rec.stk}} &bull; $${{s.rec.inc.toLocaleString()}}/mo &bull; WLB ${{s.rec.wlb}}/4
+        ${{escHtml(s.rec.jr)}} &bull; OT: ${{escHtml(s.rec.ot)}} &bull; Stock: ${{s.rec.stk}} &bull; $${{s.rec.inc.toLocaleString()}}/mo &bull; WLB ${{s.rec.wlb}}/4
       </div>
     </div>`;
   }}).join('');
@@ -1693,7 +1741,7 @@ function runPolicySim() {{
   document.getElementById('polBaseRisk').textContent = (res.baseMean*100).toFixed(2)+'%';
   document.getElementById('polBaseHigh').textContent = `${{res.baseFlag}} elevated-risk staff`;
   document.getElementById('polNewRisk').textContent = (res.newMean*100).toFixed(2)+'%';
-  const relRed = ((res.baseMean - res.newMean)/res.baseMean)*100;
+  const relRed = res.baseMean > 0 ? ((res.baseMean - res.newMean)/res.baseMean)*100 : 0;
   document.getElementById('polDeltaRisk').textContent = `-${{relRed.toFixed(1)}}% relative risk (${{res.newFlag}} flagged)`;
   const grossSaved = res.estRetained * 15000;
   document.getElementById('polSummaryBox').innerHTML = `Simulating across all <strong>1,470 employees</strong> reduces expected departures by ~<strong>${{res.estRetained.toFixed(1)}} employees</strong>, avoiding ~<strong>$${{Math.round(grossSaved).toLocaleString()}}</strong> in turnover replacement costs (at $15k/hire).`;
@@ -1705,17 +1753,18 @@ function runPolicySim() {{
 }}
 
 function savePolicySnapshot() {{
-  const name = document.getElementById('polName').value.trim() || 'Policy Snapshot';
+  const name = (document.getElementById('polName').value.trim() || 'Policy Snapshot').slice(0, 60);
   const ot=+document.getElementById('polOT').value, inc=+document.getElementById('polInc').value,
         stk=+document.getElementById('polStk').value, wlb=+document.getElementById('polWlb').value, trv=+document.getElementById('polTrv').value;
   const res = evaluatePolicyParams(ot, inc, stk, wlb, trv);
+  if (savedPolicies.length >= 20) savedPolicies.shift();
   savedPolicies.push({{name, ot, inc, stk, wlb, trv, newMean:res.newMean, retained:res.estRetained, savings:res.estRetained*15000}});
   renderPolicyTable();
 }}
 
 function renderPolicyTable() {{
   document.getElementById('tblPolicySims').innerHTML = '<thead><tr><th>Policy Pack</th><th>Levers (OT / Pay+ / Stock / WLB / Travel)</th><th>Post-Policy Risk</th><th>Est. Retained</th><th>Gross Savings</th></tr></thead><tbody>' +
-    savedPolicies.map(p => `<tr><td><strong>${{p.name}}</strong></td><td>${{p.ot}}% / +${{p.inc}}% / ${{p.stk}}% / ${{p.wlb}}% / ${{p.trv}}%</td><td>${{(p.newMean*100).toFixed(2)}}%</td><td><strong>${{p.retained.toFixed(1)}}</strong></td><td>$${{Math.round(p.savings).toLocaleString()}}</td></tr>`).join('') + '</tbody>';
+    savedPolicies.map(p => `<tr><td><strong>${{escHtml(p.name)}}</strong></td><td>${{p.ot}}% / +${{p.inc}}% / ${{p.stk}}% / ${{p.wlb}}% / ${{p.trv}}%</td><td>${{(p.newMean*100).toFixed(2)}}%</td><td><strong>${{p.retained.toFixed(1)}}</strong></td><td>$${{Math.round(p.savings).toLocaleString()}}</td></tr>`).join('') + '</tbody>';
 }}
 
 /* SIM C: Threshold & Operating Point Comparison */
@@ -1724,18 +1773,28 @@ let savedThresholds = [
   {{name:'Balanced OOF F1-Optimal', t:D.inference.threshold_f1_opt}},
   {{name:'High-Recall Outreach', t:0.22}},
 ];
-function setThresh(v) {{ document.getElementById('tSlider').value = v; updateROI(); }}
+function setThresh(v) {{ document.getElementById('tSlider').value = numClamp(v, 0.05, 0.95, D.inference.threshold_f1_opt); updateROI(); }}
+function readROIConfig() {{
+  const repRaw = parseFloat(document.getElementById('cRep').value);
+  const intRaw = parseFloat(document.getElementById('cInt').value);
+  const succRaw = parseFloat(document.getElementById('cSucc').value);
+  return {{
+    rep: numClamp(repRaw, 0, 1000000, 15000),
+    intc: numClamp(intRaw, 0, 100000, 1500),
+    succ: numClamp(succRaw, 0, 100, 35) / 100.0,
+  }};
+}}
 function computeThreshRow(t, rep, intc, succ) {{
   let tp=0,fp=0,tn=0,fn=0;
   D.test_stream.forEach(x=>{{ const pr=x.p>=t?1:0; if(x.y&&pr)tp++; else if(!x.y&&pr)fp++; else if(!x.y&&!pr)tn++; else fn++; }});
-  const tot=tp+fp+tn+fn, acc=(tp+tn)/tot, prec=(tp+fp)?tp/(tp+fp):0, rec=(tp+fn)?tp/(tp+fn):0, f1=(prec+rec)?2*prec*rec/(prec+rec):0;
+  const tot=tp+fp+tn+fn, acc=tot?(tp+tn)/tot:0, prec=(tp+fp)?tp/(tp+fp):0, rec=(tp+fn)?tp/(tp+fn):0, f1=(prec+rec)?2*prec*rec/(prec+rec):0;
   const net = tp*succ*rep - (tp+fp)*intc;
   return {{tp,fp,tn,fn,acc,prec,rec,f1,net}};
 }}
 function updateROI() {{
-  const t = parseFloat(document.getElementById('tSlider').value);
+  const t = numClamp(document.getElementById('tSlider').value, 0.05, 0.95, D.inference.threshold_f1_opt);
   document.getElementById('tVal').textContent = t.toFixed(3);
-  const rep=parseFloat(document.getElementById('cRep').value)||15000, intc=parseFloat(document.getElementById('cInt').value)||1500, succ=(parseFloat(document.getElementById('cSucc').value)||35)/100;
+  const {{rep, intc, succ}} = readROIConfig();
   const r = computeThreshRow(t, rep, intc, succ);
   document.getElementById('sAcc').textContent=(r.acc*100).toFixed(1)+'%'; document.getElementById('sF1').textContent=r.f1.toFixed(3);
   document.getElementById('sPR').textContent=`${{(r.prec*100).toFixed(0)}}% / ${{(r.rec*100).toFixed(0)}}%`;
@@ -1745,16 +1804,17 @@ function updateROI() {{
   renderThreshTable();
 }}
 function saveThresholdSim() {{
-  const t = parseFloat(document.getElementById('tSlider').value);
+  const t = numClamp(document.getElementById('tSlider').value, 0.05, 0.95, D.inference.threshold_f1_opt);
+  if (savedThresholds.length >= 20) savedThresholds.shift();
   savedThresholds.push({{name:`Custom Operating Point (t=${{t.toFixed(2)}})`, t}});
   renderThreshTable();
 }}
 function renderThreshTable() {{
-  const rep=parseFloat(document.getElementById('cRep').value)||15000, intc=parseFloat(document.getElementById('cInt').value)||1500, succ=(parseFloat(document.getElementById('cSucc').value)||35)/100;
+  const {{rep, intc, succ}} = readROIConfig();
   document.getElementById('tblThreshSims').innerHTML = '<thead><tr><th>Operating Point</th><th>t</th><th>Acc</th><th>Prec / Rec</th><th>F1</th><th>Net Test Savings</th></tr></thead><tbody>' +
     savedThresholds.map(op => {{
       const r = computeThreshRow(op.t, rep, intc, succ);
-      return `<tr><td><strong>${{op.name}}</strong></td><td>${{op.t.toFixed(2)}}</td><td>${{(r.acc*100).toFixed(1)}}%</td><td>${{(r.prec*100).toFixed(0)}}% / ${{(r.rec*100).toFixed(0)}}%</td><td>${{r.f1.toFixed(3)}}</td><td><strong>$${{Math.round(r.net).toLocaleString()}}</strong></td></tr>`;
+      return `<tr><td><strong>${{escHtml(op.name)}}</strong></td><td>${{op.t.toFixed(2)}}</td><td>${{(r.acc*100).toFixed(1)}}%</td><td>${{(r.prec*100).toFixed(0)}}% / ${{(r.rec*100).toFixed(0)}}%</td><td>${{r.f1.toFixed(3)}}</td><td><strong>$${{Math.round(r.net).toLocaleString()}}</strong></td></tr>`;
     }}).join('') + '</tbody>';
 }}
 
