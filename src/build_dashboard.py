@@ -1,16 +1,20 @@
 """
-Builds the Sequential, Neutral-Palette, Judge-Ready HR Analytics Portal
+Builds the Unified Sequential, Neutral-Palette, Judge-Ready HR Analytics Portal
 (dashboard/hr_attrition_dashboard.html, dashboard/index.html, Deliverables/hr_attrition_dashboard.html):
-  - Refined neutral architectural palette (warm alabaster, crisp white cards, charcoal ink,
-    restrained slate/sage/terracotta accents, subtle hairline borders, light & dark modes).
-  - Sequential 7-Stage Narrative Stepper (01 -> 07) with Previous/Next Stage flow
-    designed specifically for step-by-step Datathon judge walkthroughs.
+  - Cohesive neutral architectural design (warm alabaster canvas, hairline white cards,
+    deep charcoal/slate hierarchy, restrained sage & terracotta risk accents, light & dark modes).
+  - Persistent 5-KPI Executive Strip + Sequential 7-Stage Walkthrough (01 -> 07).
   - Interactive 10-Step Guided Website Tour ("Start Guided Tour").
-  - Multi-Simulation Mode (Stage 06) with 3 interactive simulation labs + side-by-side
-    saved scenario comparison:
-      A. What-If Cohort Scenario Simulator (save & compare multiple custom scenarios)
-      B. Live 1,470-Employee Workforce Policy Simulator (exact sklearn inference across all rows)
-      C. Decision Threshold & Cost-Benefit Operating-Point Comparison (n=294 locked test)
+  - Integrated Segment Explorer (Stage 03: dropdown dimension switcher + bar chart +
+    aligned Segment Table + Insight card) paired with 5-filter Cross-Slice Analytics.
+  - Click-Any-Model 15-Model Benchmark Arena (Stage 04) updating live 2x2 Holdout Confusion
+    Matrices (@ OOF F1-Opt or @ 0.50), ROC/PR curves, Multi-Metric comparison, and Ablations.
+  - Unified 4-Lab Simulation Studio (Stage 06):
+      A. What-If Cohort Scenario Simulator (exact sklearn parity + Load/Save/Compare)
+      B. Org-Wide 1,470-Employee ML Policy Simulator (live re-scoring across all staff)
+      C. Cohort-Gap Retention Estimator (0.70 overlap model across OT, 0-1yr, Travel, WLB)
+      D. Decision Threshold & ROI Operating-Point Simulator (n = 294 locked test)
+  - 100% offline self-contained HTML with strict CSP, DOM XSS escaping, and numeric clamping.
 """
 from __future__ import annotations
 
@@ -43,7 +47,12 @@ def verify_portal_inference_parity(portal_params: dict) -> None:
         row = sample.iloc[idx].to_dict()
         ot = 1.0 if row["OverTime"] == "Yes" else 0.0
         tv = travel_map[row["BusinessTravel"]]
-        sats = [row["EnvironmentSatisfaction"], row["JobSatisfaction"], row["RelationshipSatisfaction"], row["WorkLifeBalance"]]
+        sats = [
+            row["EnvironmentSatisfaction"],
+            row["JobSatisfaction"],
+            row["RelationshipSatisfaction"],
+            row["WorkLifeBalance"],
+        ]
         ov_sat = sum(sats) / 4.0
         sat_min = min(sats)
         prior_exp = max(row["TotalWorkingYears"] - row["YearsAtCompany"], 0.0)
@@ -71,7 +80,18 @@ def verify_portal_inference_parity(portal_params: dict) -> None:
             "LogMonthlyIncome": float(np.log1p(row["MonthlyIncome"])),
             "OverallSatisfactionMean": ov_sat,
             "SatisfactionMin": sat_min,
-            "LowRatingCount": float(sum(1 for v in [row["EnvironmentSatisfaction"], row["JobSatisfaction"], row["WorkLifeBalance"], row["JobInvolvement"]] if v == 1)),
+            "LowRatingCount": float(
+                sum(
+                    1
+                    for v in [
+                        row["EnvironmentSatisfaction"],
+                        row["JobSatisfaction"],
+                        row["WorkLifeBalance"],
+                        row["JobInvolvement"],
+                    ]
+                    if v == 1
+                )
+            ),
             "EngagementComposite": row["JobInvolvement"] * ov_sat,
             "OverTimeFlag": ot,
             "BusinessTravelOrdinal": tv,
@@ -105,6 +125,7 @@ def verify_portal_inference_parity(portal_params: dict) -> None:
 
 def compute_roc_pr_points(y_true: np.ndarray, probs: np.ndarray, n_pts: int = 35):
     from sklearn.metrics import precision_recall_curve, roc_curve
+
     fpr, tpr, _ = roc_curve(y_true, probs)
     idx_roc = np.unique(np.linspace(0, len(fpr) - 1, min(n_pts, len(fpr)), dtype=int))
     roc_pts = [[round(float(fpr[i]), 3), round(float(tpr[i]), 3)] for i in idx_roc]
@@ -112,6 +133,25 @@ def compute_roc_pr_points(y_true: np.ndarray, probs: np.ndarray, n_pts: int = 35
     idx_pr = np.unique(np.linspace(0, len(rec) - 1, min(n_pts, len(rec)), dtype=int))
     pr_pts = [[round(float(rec[i]), 3), round(float(prec[i]), 3)] for i in idx_pr]
     return roc_pts, pr_pts
+
+
+MODEL_NOTES = {
+    "LogisticRegression_Tuned": "Champion ElasticNet (C=0.254, l1_ratio=0.708). Captures smooth additive log-odds across 81 domain features with lowest test Brier score (0.0933).",
+    "WeightedSoftVoting_Ensemble": "SLSQP convex blend across 5 tuned linear + tree/boosting models; achieves highest test accuracy at 0.50 cutoff (88.10%).",
+    "Stacking_MetaEnsemble": "L2 meta-learner trained strictly on 5-fold OOF probabilities; top overall accuracy (87.76%) and high precision (64.86%) at OOF threshold.",
+    "CatBoost_Tuned": "Oblivious decision trees acting as structural regularizer on tabular HR data; highest single-model Test F1 (0.5833) at OOF cutoff.",
+    "LogisticRegression_RawBaseline": "Unmodified feature baseline (49 encoded columns) verifying +0.0222 ROC-AUC gain from domain engineering.",
+    "LogisticRegression_Balanced": "Cost-sensitive class_weight='balanced'; boosts raw recall at 0.50 at the expense of higher Brier calibration error.",
+    "XGBoost_Tuned": "Depth-regularized gradient boosting with scale_pos_weight & L1/L2 leaf penalties tuned via Optuna TPE.",
+    "LightGBM_Tuned": "Leaf-wise histogram boosting constrained by min_child_samples to curb small-N variance.",
+    "ExtraTrees_Tuned": "Randomized split-threshold ensemble included for high variance reduction and tree diversity.",
+    "MLP_NeuralNet": "2-layer neural network (64-32 ReLU + L2 regularization) benchmarked on scaled domain features.",
+    "RandomForest_Balanced": "Class-balanced bootstrap forest; achieves highest OOF-tuned recall (68.09%) among all 15 candidates.",
+    "AdaBoost_Baseline": "Replicates IBM AIF360 notebook's decision-stump baseline — decisively outperformed (+0.0351 Test AUC) by Champion.",
+    "SVC_RBF_Balanced": "Radial basis function kernel SVM with Platt probability scaling.",
+    "HistGradientBoosting": "Histogram gradient boosting classifier with native L2 leaf regularization.",
+    "Dummy_Majority": "Majority-class floor always predicting Stay: 84.01% accuracy with 0.00 Recall and 0.500 ROC-AUC (proves accuracy trap).",
+}
 
 
 def build_dashboard() -> str:
@@ -177,6 +217,21 @@ def build_dashboard() -> str:
             "tier": str(r["PredictedRiskTier"]),
         })
 
+    # Enrich each benchmark model with exact holdout Confusion Matrices & precision/recall @0.50 and @t*
+    enriched_models = []
+    for _, row in model_tbl.iterrows():
+        m_name = str(row["model"])
+        tr = modeling_res["test_results"].get(m_name, {})
+        tr_opt = tr.get("at_oof_f1_opt", {})
+        tr_50 = tr.get("at_0_50", {})
+        rec_dict = row.to_dict()
+        rec_dict["cm_opt"] = tr_opt.get("confusion_matrix", {"tn": 0, "fp": 0, "fn": 0, "tp": 0})
+        rec_dict["cm_50"] = tr_50.get("confusion_matrix", {"tn": 0, "fp": 0, "fn": 0, "tp": 0})
+        rec_dict["prec_50"] = float(tr_50.get("precision", 0.0))
+        rec_dict["rec_50"] = float(tr_50.get("recall", 0.0))
+        rec_dict["note"] = MODEL_NOTES.get(m_name, "Benchmarked under identical stratified 5-fold CV isolation.")
+        enriched_models.append(rec_dict)
+
     champ_name = modeling_res["champion_model"]
     champ_col = f"prob_{champ_name}"
     champ_cv_auc = modeling_res["cv_results"][champ_name]["cv_roc_auc_mean"]
@@ -188,7 +243,25 @@ def build_dashboard() -> str:
     imp_best_r2 = audit["predictive_imputation_benchmark"]["benchmark_results"][0]["per_field"]["MonthlyIncome"]["r2"]
     age_dir_plain = interp_res["fairness_and_reweighing_audit"]["age_group_audit"]["xgb_before_reweighing"]["disparate_impact_ratio"]
     age_dir_rw = interp_res["fairness_and_reweighing_audit"]["age_group_audit"]["xgb_after_kamiran_calders_reweighing"]["disparate_impact_ratio"]
+    gender_dir = interp_res["fairness_and_reweighing_audit"]["gender_audit"]["champion_model_test"]["disparate_impact_ratio"]
+    age_champ_dir = interp_res["fairness_and_reweighing_audit"]["age_group_audit"]["champion_model_test"]["disparate_impact_ratio"]
     pr_lift = round(champ_test_res["pr_auc"] / 0.16, 1)
+
+    outlier_rows = []
+    for col, info in sorted(
+        audit["quality_audit"]["numeric_profile"].items(),
+        key=lambda kv: (-kv[1]["iqr_outlier_count"], -abs(kv[1]["skewness"])),
+    ):
+        if info["iqr_outlier_count"] > 0:
+            outlier_rows.append({
+                "col": col,
+                "cnt": int(info["iqr_outlier_count"]),
+                "pct": round(info["iqr_outlier_count"] / 1470 * 100, 1),
+                "skew": round(float(info["skewness"]), 2),
+                "min": int(info["min"]),
+                "med": int(info["median"]),
+                "max": int(info["max"]),
+            })
 
     test_stream = [
         {"y": int(r["ActualAttrition"]), "p": round(float(r[champ_col]), 4)}
@@ -200,6 +273,7 @@ def build_dashboard() -> str:
     for m in [
         champ_name,
         "WeightedSoftVoting_Ensemble",
+        "Stacking_MetaEnsemble",
         "CatBoost_Tuned",
         "XGBoost_Tuned",
         "AdaBoost_Baseline",
@@ -212,8 +286,9 @@ def build_dashboard() -> str:
 
     payload = {
         "records": compact_records,
-        "models": model_tbl.to_dict(orient="records"),
+        "models": enriched_models,
         "ablation": ablation_df.to_dict(orient="records"),
+        "outliers": outlier_rows,
         "champion": champ_name,
         "champion_thresholds": modeling_res["cv_results"][champ_name]["oof_thresholds"],
         "test_stream": test_stream,
@@ -224,8 +299,8 @@ def build_dashboard() -> str:
         "error_cohorts": interp_res["error_cohort_analysis"],
         "fairness": interp_res["fairness_and_reweighing_audit"],
         "imputation": audit["predictive_imputation_benchmark"],
-        "stat_cat": stat_tests["categorical_chi2_tests"][:10],
-        "stat_num": stat_tests["numeric_mann_whitney_tests"][:10],
+        "stat_cat": stat_tests["categorical_chi2_tests"],
+        "stat_num": stat_tests["numeric_mann_whitney_tests"],
         "inference": portal_params,
     }
     payload_json = (
@@ -242,50 +317,57 @@ def build_dashboard() -> str:
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';" />
 <link rel="icon" href="data:," />
-<title>Workforce Attrition Intelligence — Sequential Judge Portal</title>
+<title>Datathon 2026 — Workforce Retention &amp; Attrition Intelligence Portal</title>
 <style>
   :root {{
-    --bg: #f6f6f4;
+    --bg: #f6f5f2;
     --surface: #ffffff;
-    --surface-subtle: #fafaf8;
-    --border: #e5e5e0;
-    --border-strong: #d4d4cd;
-    --ink: #18181b;
-    --ink-soft: #3f3f46;
-    --muted: #71717a;
-    --accent: #27272a;
-    --sage: #2f6f62;
-    --sage-bg: #eef6f4;
-    --stone-blue: #3b5978;
-    --stone-blue-bg: #f0f4f8;
-    --terracotta: #a94438;
-    --terracotta-bg: #fbf2f1;
-    --amber-muted: #9a6726;
-    --amber-bg: #faf6ee;
-    --shadow: 0 1px 3px rgba(24, 24, 27, 0.05), 0 1px 2px rgba(24, 24, 27, 0.03);
+    --surface-subtle: #faf9f6;
+    --border: #e6e4dd;
+    --border-strong: #d3d0c7;
+    --ink: #1a1d24;
+    --ink-soft: #434854;
+    --muted: #6f7582;
+    --accent: #1f2937;
+    --sage: #276e61;
+    --sage-bg: #edf6f3;
+    --stone-blue: #335473;
+    --stone-blue-bg: #eff4f8;
+    --terracotta: #b24337;
+    --terracotta-bg: #fcf1f0;
+    --amber-muted: #9b6422;
+    --amber-bg: #fbf6ec;
+    --shadow: 0 1px 3px rgba(26, 29, 36, 0.05), 0 1px 2px rgba(26, 29, 36, 0.03);
   }}
   [data-theme="dark"] {{
-    --bg: #121316;
-    --surface: #1a1c20;
-    --surface-subtle: #22252b;
-    --border: #2c3038;
-    --border-strong: #3b404b;
-    --ink: #f4f4f5;
-    --ink-soft: #d4d4d8;
+    --bg: #111317;
+    --surface: #191c22;
+    --surface-subtle: #21252d;
+    --border: #2c313b;
+    --border-strong: #3b4250;
+    --ink: #f3f4f6;
+    --ink-soft: #d1d5db;
     --muted: #9ca3af;
-    --accent: #e4e4e7;
-    --sage: #5ea394;
-    --sage-bg: rgba(94, 163, 148, 0.14);
-    --stone-blue: #7aa0c4;
-    --stone-blue-bg: rgba(122, 160, 196, 0.14);
-    --terracotta: #d9776c;
-    --terracotta-bg: rgba(217, 119, 108, 0.14);
-    --amber-muted: #d4a359;
-    --amber-bg: rgba(212, 163, 89, 0.14);
-    --shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+    --accent: #e5e7eb;
+    --sage: #58b19f;
+    --sage-bg: rgba(88, 177, 159, 0.14);
+    --stone-blue: #79a2c9;
+    --stone-blue-bg: rgba(121, 162, 201, 0.14);
+    --terracotta: #e07b70;
+    --terracotta-bg: rgba(224, 123, 112, 0.14);
+    --amber-muted: #dfb064;
+    --amber-bg: rgba(223, 176, 100, 0.14);
+    --shadow: 0 2px 10px rgba(0, 0, 0, 0.34);
   }}
   * {{ box-sizing: border-box; }}
-  code {{ font-family: ui-monospace, Consolas, monospace; font-size: 0.88em; background: var(--surface-subtle); padding: 1px 5px; border-radius: 4px; border: 1px solid var(--border); }}
+  code {{
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 0.86em;
+    background: var(--surface-subtle);
+    padding: 1px 5px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+  }}
   body {{
     margin: 0;
     font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -294,7 +376,8 @@ def build_dashboard() -> str:
     line-height: 1.55;
     -webkit-font-smoothing: antialiased;
   }}
-  /* Top Header */
+
+  /* Header & Stepper */
   .topbar {{
     background: var(--surface);
     border-bottom: 1px solid var(--border);
@@ -303,9 +386,9 @@ def build_dashboard() -> str:
     z-index: 30;
   }}
   .topbar-inner {{
-    max-width: 1240px;
+    max-width: 1280px;
     margin: 0 auto;
-    padding: 14px 24px;
+    padding: 13px 24px;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -314,162 +397,164 @@ def build_dashboard() -> str:
   }}
   .brand {{ display: flex; flex-direction: column; }}
   .brand-kicker {{
-    font-size: 0.7rem;
+    font-size: 0.69rem;
     font-weight: 700;
-    letter-spacing: 0.09em;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: var(--muted);
+    color: var(--sage);
   }}
   .brand-title {{
     font-size: 1.12rem;
     font-weight: 700;
-    color: var(--ink);
     letter-spacing: -0.015em;
+    color: var(--ink);
   }}
-  .top-actions {{ display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }}
+  .top-actions {{ display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }}
+
   .btn {{
     padding: 7px 14px;
-    border-radius: 7px;
-    font-size: 0.82rem;
-    font-weight: 600;
-    cursor: pointer;
+    border-radius: 8px;
     border: 1px solid var(--border-strong);
     background: var(--surface);
     color: var(--ink);
-    transition: background 0.15s, border-color 0.15s;
-  }}
-  .btn:hover {{ background: var(--surface-subtle); }}
-  .btn-primary {{
-    background: var(--accent);
-    color: var(--surface);
-    border-color: var(--accent);
-  }}
-  .btn-primary:hover {{ opacity: 0.9; }}
-  .btn-sage {{
-    background: var(--sage);
-    color: #fff;
-    border-color: var(--sage);
-  }}
-  .btn-sage:hover {{ opacity: 0.92; }}
-
-  /* Sequential Stepper Bar */
-  .stepper-wrap {{
-    background: var(--surface-subtle);
-    border-bottom: 1px solid var(--border);
-  }}
-  .stepper {{
-    max-width: 1240px;
-    margin: 0 auto;
-    padding: 10px 24px;
-    display: flex;
-    gap: 6px;
-    overflow-x: auto;
-  }}
-  .step-pill {{
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 8px 13px;
-    border-radius: 8px;
-    border: 1px solid transparent;
-    background: transparent;
-    color: var(--muted);
     font-size: 0.81rem;
     font-weight: 600;
     cursor: pointer;
-    white-space: nowrap;
-    transition: all 0.15s;
+    transition: all 0.16s ease;
   }}
-  .step-pill:hover {{ background: var(--surface); color: var(--ink); border-color: var(--border); }}
-  .step-pill.active {{
+  .btn:hover {{ background: var(--surface-subtle); border-color: var(--ink-soft); }}
+  .btn-primary {{ background: var(--accent); color: var(--surface); border-color: var(--accent); }}
+  .btn-primary:hover {{ opacity: 0.9; background: var(--accent); }}
+  .btn-sage {{ background: var(--sage); color: #ffffff; border-color: var(--sage); }}
+  .btn-sage:hover {{ opacity: 0.92; background: var(--sage); }}
+
+  .stepper-wrap {{
+    background: var(--surface-subtle);
+    border-top: 1px solid var(--border);
+  }}
+  .stepper {{
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 9px 24px;
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }}
+  .stepper::-webkit-scrollbar {{ display: none; }}
+  .step-pill {{
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 13px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
     background: var(--surface);
-    color: var(--ink);
-    border-color: var(--border-strong);
-    box-shadow: var(--shadow);
+    color: var(--muted);
+    font-size: 0.78rem;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }}
+  .step-pill:hover {{ color: var(--ink); border-color: var(--border-strong); }}
+  .step-pill.active {{
+    background: var(--accent);
+    color: var(--surface);
+    border-color: var(--accent);
+    box-shadow: 0 2px 6px rgba(26, 29, 36, 0.12);
   }}
   .step-num {{
-    width: 22px;
-    height: 22px;
-    border-radius: 50%;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 0.72rem;
+    width: 19px;
+    height: 19px;
+    border-radius: 50%;
+    font-size: 0.69rem;
     font-weight: 700;
-    background: var(--border);
+    background: var(--surface-subtle);
     color: var(--ink-soft);
   }}
   .step-pill.active .step-num {{
-    background: var(--accent);
+    background: rgba(255,255,255,0.2);
     color: var(--surface);
   }}
-  .step-pill.visited .step-num {{
-    background: var(--sage-bg);
-    color: var(--sage);
+
+  /* Layout Container & Persistent KPIs */
+  .container {{ max-width: 1280px; margin: 0 auto; padding: 22px 24px 64px; }}
+  .exec-strip {{
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+    margin-bottom: 22px;
+  }}
+  .kpi {{
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 14px 16px;
+    box-shadow: var(--shadow);
+  }}
+  .kpi-lbl {{ font-size: 0.69rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }}
+  .kpi-val {{ font-size: 1.48rem; font-weight: 700; color: var(--ink); margin: 3px 0 2px; font-variant-numeric: tabular-nums; }}
+  .kpi-sub {{ font-size: 0.76rem; color: var(--muted); }}
+  .kpi-row {{
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
   }}
 
-  /* Main Container */
-  .container {{
-    max-width: 1240px;
-    margin: 0 auto;
-    padding: 26px 24px 56px;
-  }}
-  .stage {{ display: none; }}
-  .stage.active {{ display: block; animation: fadeIn 0.2s ease; }}
+  /* Stage Container */
+  .stage {{ display: none; animation: fadeIn 0.2s ease; }}
+  .stage.active {{ display: block; }}
   @keyframes fadeIn {{ from {{ opacity: 0; transform: translateY(4px); }} to {{ opacity: 1; transform: translateY(0); }} }}
 
   .stage-header {{
-    margin-bottom: 22px;
-    padding-bottom: 16px;
+    margin-bottom: 18px;
+    padding-bottom: 14px;
     border-bottom: 1px solid var(--border);
     display: flex;
     justify-content: space-between;
     align-items: flex-end;
+    gap: 16px;
     flex-wrap: wrap;
-    gap: 12px;
   }}
   .stage-eyebrow {{
-    font-size: 0.72rem;
+    font-size: 0.71rem;
     font-weight: 700;
+    letter-spacing: 0.07em;
     text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--sage);
-    margin-bottom: 4px;
+    color: var(--stone-blue);
+    margin-bottom: 3px;
   }}
-  .stage-title {{
-    margin: 0;
-    font-size: 1.55rem;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    color: var(--ink);
-  }}
-  .stage-desc {{
-    margin: 6px 0 0;
-    font-size: 0.92rem;
-    color: var(--muted);
-    max-width: 780px;
-  }}
+  .stage-title {{ margin: 0; font-size: 1.44rem; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); }}
+  .stage-desc {{ margin: 4px 0 0; font-size: 0.88rem; color: var(--muted); max-width: 820px; }}
 
-  /* Cards & Grids */
-  .grid-2 {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 20px; margin-bottom: 20px; }}
-  .grid-3 {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin-bottom: 20px; }}
+  /* Grid Systems */
+  .grid-2 {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(430px, 1fr)); gap: 18px; margin-bottom: 18px; }}
+  .grid-3 {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; margin-bottom: 18px; }}
+  .grid-2-1 {{ display: grid; grid-template-columns: 1.65fr 1fr; gap: 18px; margin-bottom: 18px; align-items: start; }}
   .card {{
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 20px 22px;
+    border-radius: 12px;
+    padding: 18px 20px;
     box-shadow: var(--shadow);
   }}
+  .card + .card {{ margin-top: 18px; }}
+  .grid-2 .card + .card, .grid-3 .card + .card, .grid-2-1 .card + .card {{ margin-top: 0; }}
   .card-title {{
-    margin: 0 0 14px;
-    font-size: 0.96rem;
+    font-size: 0.94rem;
     font-weight: 700;
     color: var(--ink);
+    margin: 0 0 12px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding-bottom: 10px;
-    border-bottom: 1px solid var(--border);
+    gap: 8px;
+    flex-wrap: wrap;
   }}
   .tag {{
     font-size: 0.71rem;
@@ -480,89 +565,77 @@ def build_dashboard() -> str:
     color: var(--muted);
     border: 1px solid var(--border);
   }}
-  .kpi-row {{
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
-    gap: 14px;
-    margin-bottom: 20px;
-  }}
-  .kpi {{
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 16px 18px;
-    box-shadow: var(--shadow);
-  }}
-  .kpi-lbl {{ font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }}
-  .kpi-val {{ font-size: 1.55rem; font-weight: 700; color: var(--ink); margin: 4px 0 2px; font-variant-numeric: tabular-nums; }}
-  .kpi-sub {{ font-size: 0.78rem; color: var(--muted); }}
 
-  /* Notice Callout */
+  /* Callouts */
   .callout {{
     background: var(--surface-subtle);
     border: 1px solid var(--border);
     border-left: 3px solid var(--stone-blue);
-    border-radius: 8px;
+    border-radius: 9px;
     padding: 13px 16px;
-    font-size: 0.85rem;
+    font-size: 0.84rem;
     color: var(--ink-soft);
-    margin-bottom: 20px;
+    margin-bottom: 18px;
   }}
   .callout.warn {{ border-left-color: var(--terracotta); background: var(--terracotta-bg); }}
   .callout.sage {{ border-left-color: var(--sage); background: var(--sage-bg); }}
+  .callout.amber {{ border-left-color: var(--amber-muted); background: var(--amber-bg); }}
 
-  /* Filter & Form Inputs */
+  /* Filters & Inputs */
   .filter-bar {{
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 10px;
+    border-radius: 11px;
     padding: 14px 18px;
-    margin-bottom: 20px;
+    margin-bottom: 18px;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
     gap: 12px;
     align-items: end;
     box-shadow: var(--shadow);
   }}
   .fg label {{
     display: block;
-    font-size: 0.71rem;
+    font-size: 0.7rem;
     font-weight: 700;
     color: var(--muted);
     text-transform: uppercase;
-    letter-spacing: 0.03em;
+    letter-spacing: 0.04em;
     margin-bottom: 4px;
   }}
   .fg select, .fg input[type="number"], .fg input[type="text"] {{
     width: 100%;
     padding: 7px 10px;
     border: 1px solid var(--border-strong);
-    border-radius: 6px;
+    border-radius: 7px;
     background: var(--surface-subtle);
     color: var(--ink);
-    font-size: 0.84rem;
+    font-size: 0.83rem;
   }}
-  input[type="range"] {{ width: 100%; accent-color: var(--stone-blue); }}
+  input[type="range"] {{ width: 100%; accent-color: var(--stone-blue); cursor: pointer; }}
 
   /* Tables */
-  table {{ width: 100%; border-collapse: collapse; font-size: 0.82rem; }}
-  th, td {{ padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; font-variant-numeric: tabular-nums; }}
-  th {{ background: var(--surface-subtle); color: var(--muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; font-weight: 700; }}
+  table {{ width: 100%; border-collapse: collapse; font-size: 0.81rem; }}
+  th, td {{ padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; font-variant-numeric: tabular-nums; }}
+  th {{ background: var(--surface-subtle); color: var(--muted); font-size: 0.71rem; text-transform: uppercase; letter-spacing: 0.04em; font-weight: 700; }}
   tr.champ-row {{ background: var(--stone-blue-bg); font-weight: 700; }}
+  tr.model-row {{ cursor: pointer; transition: background 0.14s ease; }}
+  tr.model-row:hover {{ background: var(--surface-subtle); }}
+  tr.model-row.selected-row {{ background: var(--sage-bg); font-weight: 700; }}
 
-  /* Horizontal Bars */
-  .bar-row {{ display: grid; grid-template-columns: 175px 1fr 95px; gap: 10px; align-items: center; margin-bottom: 9px; font-size: 0.82rem; }}
+  /* Bars */
+  .bar-row {{ display: grid; grid-template-columns: 175px 1fr 98px; gap: 10px; align-items: center; margin-bottom: 8px; font-size: 0.81rem; }}
   .bar-lbl {{ font-weight: 600; color: var(--ink-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }}
-  .bar-trk {{ background: var(--surface-subtle); height: 15px; border-radius: 4px; overflow: hidden; border: 1px solid var(--border); }}
+  .bar-trk {{ background: var(--surface-subtle); height: 14px; border-radius: 4px; overflow: hidden; border: 1px solid var(--border); }}
   .bar-fill {{ height: 100%; border-radius: 3px; transition: width 0.25s ease; }}
   .bar-val {{ text-align: right; font-weight: 600; color: var(--ink-soft); font-variant-numeric: tabular-nums; }}
 
-  .pill {{ display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; }}
+  .pill {{ display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.71rem; font-weight: 700; }}
   .pill-sage {{ background: var(--sage-bg); color: var(--sage); }}
   .pill-terra {{ background: var(--terracotta-bg); color: var(--terracotta); }}
   .pill-amber {{ background: var(--amber-bg); color: var(--amber-muted); }}
 
-  /* Simulation Mode Sub-Tabs */
+  /* Simulation Studio */
   .sim-tabs {{
     display: flex;
     gap: 8px;
@@ -572,12 +645,12 @@ def build_dashboard() -> str:
     padding-bottom: 12px;
   }}
   .sim-tab {{
-    padding: 8px 16px;
-    border-radius: 7px;
+    padding: 8px 15px;
+    border-radius: 8px;
     border: 1px solid var(--border);
     background: var(--surface);
     color: var(--muted);
-    font-size: 0.84rem;
+    font-size: 0.82rem;
     font-weight: 600;
     cursor: pointer;
   }}
@@ -588,39 +661,59 @@ def build_dashboard() -> str:
   }}
   .sim-pane {{ display: none; }}
   .sim-pane.active {{ display: block; }}
-  .preset-row {{ display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }}
+  .preset-row {{ display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 14px; align-items: center; }}
   .preset-btn {{
     padding: 5px 11px;
     border-radius: 999px;
     border: 1px solid var(--border-strong);
     background: var(--surface-subtle);
     color: var(--ink-soft);
-    font-size: 0.76rem;
+    font-size: 0.75rem;
     font-weight: 600;
     cursor: pointer;
   }}
-  .preset-btn:hover {{ background: var(--stone-blue-bg); border-color: var(--stone-blue); color: var(--stone-blue); }}
-  .sim-cards {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-bottom: 16px; }}
+  .preset-btn:hover, .preset-btn.active {{ background: var(--stone-blue-bg); border-color: var(--stone-blue); color: var(--stone-blue); }}
+  .sim-cards {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(225px, 1fr)); gap: 12px; margin-bottom: 14px; }}
   .sim-card {{
     background: var(--surface-subtle);
     border: 1px solid var(--border);
     border-radius: 9px;
     padding: 13px 15px;
-    position: relative;
   }}
   .sim-card.best {{ border-color: var(--sage); background: var(--sage-bg); }}
-  .sim-grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; }}
+  .sim-grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(142px, 1fr)); gap: 10px; }}
   .cm-grid {{ display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }}
-  .cm-box {{ border-radius: 8px; padding: 12px; text-align: center; border: 1px solid var(--border); background: var(--surface-subtle); }}
-  .cm-n {{ font-size: 1.45rem; font-weight: 700; color: var(--ink); }}
-  .cm-l {{ font-size: 0.75rem; font-weight: 600; color: var(--muted); }}
-  .heatmap-grid {{ display: grid; grid-template-columns: 110px repeat(4, 1fr); gap: 6px; font-size: 0.8rem; text-align: center; }}
-  .hm-cell {{ padding: 10px 6px; border-radius: 6px; font-weight: 700; color: #fff; }}
+  .cm-box {{ border-radius: 9px; padding: 12px; text-align: center; border: 1px solid var(--border); background: var(--surface-subtle); }}
+  .cm-box.tn {{ background: var(--sage-bg); border-color: rgba(39,110,97,0.28); }}
+  .cm-box.tp {{ background: var(--stone-blue-bg); border-color: rgba(51,84,115,0.28); }}
+  .cm-box.fp {{ background: var(--amber-bg); border-color: rgba(155,100,34,0.28); }}
+  .cm-box.fn {{ background: var(--terracotta-bg); border-color: rgba(178,67,55,0.28); }}
+  .cm-n {{ font-size: 1.42rem; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }}
+  .cm-l {{ font-size: 0.73rem; font-weight: 600; color: var(--muted); }}
 
-  /* Sequential Footer Navigation */
+  .impact-panel {{
+    background: linear-gradient(155deg, #212a36 0%, #2c3e50 100%);
+    color: #f8fafc;
+    border-radius: 12px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 16px;
+  }}
+  .impact-subcard {{
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 10px;
+    padding: 14px;
+  }}
+  .heatmap-grid {{ display: grid; grid-template-columns: 110px repeat(4, 1fr); gap: 6px; font-size: 0.79rem; text-align: center; }}
+  .hm-cell {{ padding: 10px 6px; border-radius: 6px; font-weight: 700; color: #ffffff; }}
+
+  /* Footer Nav */
   .stage-footer {{
-    margin-top: 28px;
-    padding-top: 18px;
+    margin-top: 26px;
+    padding-top: 16px;
     border-top: 1px solid var(--border);
     display: flex;
     justify-content: space-between;
@@ -629,7 +722,7 @@ def build_dashboard() -> str:
     gap: 12px;
   }}
 
-  /* Tooltip & Guided Tour */
+  /* Tooltip & Tour */
   #svgTooltip {{
     position: fixed;
     pointer-events: none;
@@ -645,7 +738,7 @@ def build_dashboard() -> str:
     max-width: 260px;
   }}
   #tourBackdrop {{
-    position: fixed; inset: 0; background: rgba(24, 24, 27, 0.52); z-index: 9000; display: none;
+    position: fixed; inset: 0; background: rgba(24, 24, 27, 0.54); z-index: 9000; display: none;
   }}
   .tour-highlight {{
     position: relative;
@@ -664,17 +757,19 @@ def build_dashboard() -> str:
     border-top: 3px solid var(--sage);
     border-radius: 12px;
     padding: 18px 20px;
-    box-shadow: 0 20px 44px rgba(0,0,0,0.25);
+    box-shadow: 0 20px 44px rgba(0,0,0,0.26);
     z-index: 9010;
     display: none;
   }}
   .tour-kicker {{ font-size: 0.71rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--sage); }}
   #tourTitle {{ margin: 4px 0 6px; font-size: 1.04rem; font-weight: 700; }}
-  #tourBody {{ font-size: 0.86rem; color: var(--ink-soft); margin-bottom: 14px; }}
+  #tourBody {{ font-size: 0.85rem; color: var(--ink-soft); margin-bottom: 14px; }}
   .tour-prog {{ height: 4px; background: var(--surface-subtle); border-radius: 999px; margin-bottom: 12px; overflow: hidden; }}
   .tour-prog-fill {{ height: 100%; background: var(--sage); transition: width 0.25s; }}
-  @media (max-width: 760px) {{
-    .grid-2, .grid-3 {{ grid-template-columns: 1fr; }}
+
+  @media (max-width: 960px) {{
+    .exec-strip {{ grid-template-columns: repeat(2, 1fr); }}
+    .grid-2-1, .grid-2, .grid-3 {{ grid-template-columns: 1fr; }}
   }}
 </style>
 </head>
@@ -699,222 +794,305 @@ def build_dashboard() -> str:
   <div class="topbar-inner">
     <div class="brand">
       <span class="brand-kicker">Interdisciplinary Datathon 2026 &bull; Domain F: Human Resources</span>
-      <span class="brand-title">Workforce Attrition &amp; Retention Intelligence Portal</span>
+      <span class="brand-title">Workforce Retention &amp; Attrition Intelligence Portal</span>
     </div>
     <div class="top-actions">
       <button class="btn btn-sage" onclick="startTour()">Start Guided Tour</button>
-      <button class="btn" onclick="goStage(5)">Jump to Simulation Mode</button>
+      <button class="btn" onclick="goStage(5)">Simulation Studio</button>
       <button class="btn" id="themeBtn" onclick="toggleTheme()">Dark Mode</button>
     </div>
   </div>
   <div class="stepper-wrap">
     <nav class="stepper" id="stepperNav">
-      <button class="step-pill active" onclick="goStage(0)"><span class="step-num">01</span> Problem &amp; Provenance</button>
-      <button class="step-pill" onclick="goStage(1)"><span class="step-num">02</span> Cleaning &amp; Imputation</button>
-      <button class="step-pill" onclick="goStage(2)"><span class="step-num">03</span> Exploratory Insights</button>
-      <button class="step-pill" onclick="goStage(3)"><span class="step-num">04</span> ML Models &amp; Evaluation</button>
-      <button class="step-pill" onclick="goStage(4)"><span class="step-num">05</span> Explainability &amp; Fairness</button>
-      <button class="step-pill" onclick="goStage(5)"><span class="step-num">06</span> Multi-Simulation Lab</button>
-      <button class="step-pill" onclick="goStage(6)"><span class="step-num">07</span> Playbook &amp; Safeguards</button>
+      <button class="step-pill active" onclick="goStage(0)"><span class="step-num">01</span> Provenance &amp; Scope</button>
+      <button class="step-pill" onclick="goStage(1)"><span class="step-num">02</span> Audit &amp; Imputation</button>
+      <button class="step-pill" onclick="goStage(2)"><span class="step-num">03</span> Segment &amp; Slice EDA</button>
+      <button class="step-pill" onclick="goStage(3)"><span class="step-num">04</span> ML Arena &amp; Matrix</button>
+      <button class="step-pill" onclick="goStage(4)"><span class="step-num">05</span> XAI &amp; Fairness</button>
+      <button class="step-pill" onclick="goStage(5)"><span class="step-num">06</span> Simulation Studio</button>
+      <button class="step-pill" onclick="goStage(6)"><span class="step-num">07</span> Playbook &amp; Ethics</button>
     </nav>
   </div>
 </header>
 
 <main class="container">
-  <!-- STAGE 01: PROBLEM & PROVENANCE -->
+  <!-- Persistent 5-Card Executive Summary Strip -->
+  <section class="exec-strip" id="tourExecKPIs">
+    <div class="kpi">
+      <div class="kpi-lbl">Canonical Workforce</div>
+      <div class="kpi-val">1,470</div>
+      <div class="kpi-sub">0 nulls &bull; 1,470 cross-dups dropped</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-lbl">Overall Attrition</div>
+      <div class="kpi-val" style="color:var(--terracotta);">16.12%</div>
+      <div class="kpi-sub">237 left &bull; 5.20:1 stay/leave</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-lbl">OverTime Risk</div>
+      <div class="kpi-val" style="color:var(--terracotta);">30.53%</div>
+      <div class="kpi-sub">vs 10.44% no OT (2.9&times; multiplier)</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-lbl">Champion Test AUC</div>
+      <div class="kpi-val" style="color:var(--sage);">{champ_test_auc:.4f}</div>
+      <div class="kpi-sub">{champ_name} (CV {champ_cv_auc:.4f})</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-lbl">Test PR-AUC / Brier</div>
+      <div class="kpi-val" style="color:var(--stone-blue);">{champ_test_res['pr_auc']:.3f} / {champ_test_res['brier_score']:.3f}</div>
+      <div class="kpi-sub">{pr_lift}&times; baseline &bull; Acc@0.5 {champ_test_50['accuracy']*100:.1f}%</div>
+    </div>
+  </section>
+
+  <!-- STAGE 01: PROVENANCE & SCOPE -->
   <section class="stage active" id="stage0">
     <div class="stage-header">
       <div>
-        <div class="stage-eyebrow">Stage 01 of 07 &bull; Framing &amp; Multi-Source Collection</div>
-        <h2 class="stage-title">Problem Statement, Data Provenance &amp; Deduplication</h2>
-        <p class="stage-desc">Understanding workforce attrition patterns across roles, workload, tenure, and compensation to guide supportive organization-level retention planning.</p>
+        <div class="stage-eyebrow">Stage 01 of 07 &bull; Framing &amp; Multi-Archive Reconciliation</div>
+        <h2 class="stage-title">Problem Scope, Source Provenance &amp; Zero-Leakage Architecture</h2>
+        <p class="stage-desc">Aggregate organizational analytics on IBM&rsquo;s synthetic HR benchmark (n = 1,470, 35 raw fields) to uncover structural attrition drivers and guide supportive retention investments.</p>
       </div>
-      <span class="tag">1,470 Canonical Records &bull; 35 Raw Variables</span>
+      <span class="tag">Offline CSP Locked &bull; Synthetic Benchmark</span>
     </div>
 
     <div class="callout warn" id="tourEthics">
-      <strong>Synthetic Benchmark &amp; Ethical Boundary:</strong> Both workspace datasets come from IBM&rsquo;s fictional/synthetic HR Analytics benchmark (not real IBM employee records). All model insights support <strong>aggregate workforce retention planning only</strong> &mdash; individual employee profiling or punitive employment action is strictly prohibited.
+      <strong>Synthetic Benchmark &amp; Aggregate-Only Rule:</strong> Both dataset files represent IBM&rsquo;s fictional/synthetic HR benchmark (not real IBM employee records). Predictions must strictly inform <strong>team-level retention planning (minimum cohort n &ge; 10)</strong> and must never penalize or profile individual employees.
     </div>
 
-    <div class="kpi-row" id="tourExecKPIs">
-      <div class="kpi"><div class="kpi-lbl">Canonical Records</div><div class="kpi-val">1,470</div><div class="kpi-sub">1,470 cross-file duplicates removed</div></div>
-      <div class="kpi"><div class="kpi-lbl">Baseline Attrition</div><div class="kpi-val">16.12%</div><div class="kpi-sub">237 attrited vs 1,233 retained (5.2:1)</div></div>
-      <div class="kpi"><div class="kpi-lbl">Champion CV AUC</div><div class="kpi-val">{champ_cv_auc:.4f}</div><div class="kpi-sub">{champ_name} (Test {champ_test_auc:.4f})</div></div>
-      <div class="kpi"><div class="kpi-lbl">MICE Imputation R&sup2;</div><div class="kpi-val">{imp_best_r2:.3f}</div><div class="kpi-sub">MonthlyIncome predictive recovery</div></div>
-    </div>
-
-    <div class="card" id="tourPipelineSvg" style="margin-bottom:20px;">
-      <div class="card-title">End-to-End Zero-Leakage Data Science Pipeline <span class="tag">Architecture Flow</span></div>
+    <div class="card" id="tourPipelineSvg" style="margin-bottom:18px;">
+      <div class="card-title">End-to-End Zero-Leakage Data Science Pipeline <span class="tag">6 Stages</span></div>
       <div id="svgPipelineFlow"></div>
     </div>
 
     <div class="grid-2">
       <div class="card">
-        <div class="card-title">Multi-Folder Source Reconciliation <span class="tag">SHA-256 Verified</span></div>
+        <div class="card-title">Multi-Folder Source Verification <span class="tag">SHA-256 Match</span></div>
         <table>
-          <thead><tr><th>Source File</th><th>Shape</th><th>Verification Result</th></tr></thead>
+          <thead><tr><th>Workspace Archive Source</th><th>Raw Shape</th><th>Verification Output</th></tr></thead>
           <tbody>
-            <tr><td><code>archive/WA_Fn-UseC_-HR-Employee-Attrition.csv</code></td><td>1,470 &times; 35</td><td>SHA-256 <code>a5c31e38...7659</code></td></tr>
-            <tr><td><code>employee-attrition-aif360-master/data/emp_attrition.csv</code></td><td>1,470 &times; 35</td><td>Byte-for-byte identical</td></tr>
-            <tr><td><strong>Deduplicated Canonical Union</strong></td><td><strong>1,470 &times; 35</strong></td><td><span class="pill pill-sage">1,470 duplicates removed</span></td></tr>
+            <tr><td><code>archive/WA_Fn-UseC_-HR-Employee-Attrition.csv</code></td><td>1,470 &times; 35</td><td><code>a5c31e38...7659</code></td></tr>
+            <tr><td><code>employee-attrition-aif360-master/data/emp_attrition.csv</code></td><td>1,470 &times; 35</td><td>Exact SHA-256 parity</td></tr>
+            <tr><td><strong>Deduplicated Canonical Dataset</strong></td><td><strong>1,470 &times; 35</strong></td><td><span class="pill pill-sage">1,470 duplicates prevented</span></td></tr>
           </tbody>
         </table>
       </div>
       <div class="card">
-        <div class="card-title">Target Class Balance &amp; Caution Fields <span class="tag">Donut Overview</span></div>
+        <div class="card-title">Target Balance Composition <span class="tag">5.20:1 Imbalance</span></div>
         <div id="svgDonutStage1"></div>
       </div>
     </div>
+
     <div class="stage-footer">
-      <span class="tag">Sequential Judge Walkthrough &bull; 1 / 7</span>
-      <button class="btn btn-primary" onclick="goStage(1)">Next: 02 Cleaning &amp; Imputation &rarr;</button>
+      <span class="tag">Sequential Walkthrough &bull; 1 / 7</span>
+      <button class="btn btn-primary" onclick="goStage(1)">Next: 02 Audit &amp; Imputation &rarr;</button>
     </div>
   </section>
 
-  <!-- STAGE 02: CLEANING & IMPUTATION -->
+  <!-- STAGE 02: CLEANING, OUTLIERS & IMPUTATION -->
   <section class="stage" id="stage1">
     <div class="stage-header">
       <div>
-        <div class="stage-eyebrow">Stage 02 of 07 &bull; Data Hygiene &amp; Value Prediction</div>
-        <h2 class="stage-title">Data Quality Audit, Duplicate Removal &amp; Predictive Imputation</h2>
-        <p class="stage-desc">Inspecting anomalies, verifying domain invariants, dropping non-informative fields, and benchmarking predictive missing-value recovery strictly inside training folds.</p>
+        <div class="stage-eyebrow">Stage 02 of 07 &bull; Hygiene, Outlier Policy &amp; Predictive Recovery</div>
+        <h2 class="stage-title">Data Quality Audit, IQR Outlier Retention &amp; MICE Imputation</h2>
+        <p class="stage-desc">Formal anomaly checks, zero-variance field removal, Tukey 1.5&times; IQR outlier auditing, and BayesianRidge iterative imputation fitted strictly inside CV folds.</p>
       </div>
-      <span class="tag">0 Missing Cells &bull; 5 Domain Invariants Passed</span>
+      <span class="tag">0 Missing Cells &bull; 5 Career Invariants Passed</span>
     </div>
 
     <div class="grid-2">
       <div class="card" id="tourImputeChart">
         <div class="card-title">Predictive Missing-Value Imputation Benchmark <span class="tag">12% Masked Train Split</span></div>
         <div id="svgImputeBars"></div>
-        <p style="font-size:0.82rem; color:var(--muted); margin:10px 0 0;">
-          <strong>IterativeImputer (BayesianRidge MICE)</strong> predicts missing numeric HR values from correlated attributes (<code>MonthlyIncome</code> R&sup2;={imp_best_r2:.3f}, RMSE $1,400) vs Median Imputation (R&sup2;=-0.116, RMSE $4,415), and is embedded directly inside our sklearn pipeline.
+        <p style="font-size:0.81rem; color:var(--muted); margin:10px 0 0;">
+          <strong>IterativeImputer (BayesianRidge MICE)</strong> recovers masked <code>MonthlyIncome</code> at R&sup2;={imp_best_r2:.3f} (Mean R&sup2;=0.731 across numeric fields) vs Median (&minus;0.076), preventing naive central-tendency distortion.
         </p>
       </div>
       <div class="card">
-        <div class="card-title">Data Quality &amp; Caution-Field Governance <span class="tag">35 &rarr; 30 Clean Features</span></div>
+        <div class="card-title">Feature Hygiene &amp; Caution Fields <span class="tag">35 &rarr; 30 Features</span></div>
         <table>
-          <thead><tr><th>Check / Field</th><th>Observed Audit</th><th>Action Taken</th></tr></thead>
+          <thead><tr><th>Audit Check / Column</th><th>Observed State</th><th>Engineering Decision</th></tr></thead>
           <tbody>
-            <tr><td>Missing Values (51,450 cells)</td><td>0 missing entries</td><td>BayesianRidge MICE embedded in pipeline</td></tr>
-            <tr><td>Intra-File &amp; ID Duplicates</td><td>0 row dups, 0 feature collisions</td><td>Confirmed unique canonical employees</td></tr>
-            <tr><td><code>EmployeeCount</code>, <code>Over18</code>, <code>StandardHours</code></td><td>Constant (<code>1</code>, <code>'Y'</code>, <code>80</code>)</td><td>Dropped (zero variance)</td></tr>
-            <tr><td><code>EmployeeNumber</code></td><td>Arbitrary ID (1..2068)</td><td>Dropped from ML; audit trace only</td></tr>
-            <tr><td><code>PerformanceRating</code></td><td>Only <code>3</code> &amp; <code>4</code> exist (1 &amp; 2 absent)</td><td>Documented caution attribute</td></tr>
-            <tr><td>Chronological Invariants (5 checks)</td><td>0 violations (<code>YearsAtCompany &le; TotalYears</code>)</td><td>Verified logical consistency</td></tr>
+            <tr><td>Zero-Missing Audit (51,450 cells)</td><td>0 missing entries</td><td>BayesianRidge MICE embedded inside folds</td></tr>
+            <tr><td><code>EmployeeCount</code>, <code>Over18</code>, <code>StandardHours</code></td><td>Constants (<code>1</code>, <code>'Y'</code>, <code>80</code>)</td><td>Dropped (zero entropy)</td></tr>
+            <tr><td><code>EmployeeNumber</code></td><td>Arbitrary ID (1..2068)</td><td>Excluded from ML &amp; portal records</td></tr>
+            <tr><td><code>PerformanceRating</code></td><td>Only <code>3</code> &amp; <code>4</code> exist</td><td>Retained &amp; flagged as caution attribute</td></tr>
+            <tr><td>Timeline Invariants (5 rules)</td><td>0 impossible tenure/age rows</td><td>All 1,470 senior/tenure profiles verified</td></tr>
           </tbody>
         </table>
       </div>
     </div>
 
-    <div class="card">
-      <div class="card-title">Out-of-Sample Predicted Workforce Risk Tiers Across Full Organization <span class="tag">n = 1,470 (Zero-Leakage OOF + Test)</span></div>
-      <div class="grid-2" style="margin-bottom:0;">
-        <div id="svgPieRiskStage2"></div>
-        <div style="display:flex; flex-direction:column; justify-content:center; gap:10px;">
-          <div class="callout sage" style="margin-bottom:0;">
-            <strong>How Full-Workforce Predictions Were Computed Safely:</strong> Every training record (1,176) receives its probability from out-of-fold cross-validation (<code>StratifiedKFold</code>), while the locked holdout (294) receives predictions once from the trained Champion pipeline &mdash; ensuring zero in-sample overfitting.
-          </div>
-          <div id="svgDonutDeptStage2"></div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Tukey 1.5&times; IQR Outlier Audit &amp; Policy <span class="tag">Retained &amp; Scaled</span></div>
+        <div style="max-height:255px; overflow-y:auto;"><table id="tblOutliers"></table></div>
+        <div class="callout sage" style="margin-top:12px; margin-bottom:0;">
+          <strong>Why Senior Outliers Were Retained:</strong> Upper IQR records (e.g., 114 incomes up to $19,999; tenure up to 40 yrs) are verified executive/veteran careers rather than sensor noise. Dropping them hides retention stability; instead we apply <code>log1p(MonthlyIncome)</code>, fold-fitted peer income ratios, and StandardScaler.
         </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Full-Workforce Predicted Risk Tiers <span class="tag">n = 1,470 Zero-Leakage OOF + Test</span></div>
+        <div id="svgPieRiskStage2" style="margin-bottom:12px;"></div>
+        <div id="svgDonutDeptStage2"></div>
       </div>
     </div>
 
     <div class="stage-footer">
       <button class="btn" onclick="goStage(0)">&larr; Previous: 01 Provenance</button>
-      <button class="btn btn-primary" onclick="goStage(2)">Next: 03 Exploratory Insights &rarr;</button>
+      <button class="btn btn-primary" onclick="goStage(2)">Next: 03 Segment &amp; Slice EDA &rarr;</button>
     </div>
   </section>
 
-  <!-- STAGE 03: EXPLORATORY INSIGHTS -->
+  <!-- STAGE 03: UNIFIED SEGMENT EXPLORER + SLICE EDA -->
   <section class="stage" id="stage2">
     <div class="stage-header">
       <div>
-        <div class="stage-eyebrow">Stage 03 of 07 &bull; Visual &amp; Statistical EDA</div>
-        <h2 class="stage-title">Exploratory Data Analysis &amp; Hypothesis Testing</h2>
-        <p class="stage-desc">Filter any workforce slice interactively to examine role hotspots, overtime strain, tenure cliffs, income gaps, and statistical significance.</p>
+        <div class="stage-eyebrow">Stage 03 of 07 &bull; Statistical &amp; Visual Exploratory Analysis</div>
+        <h2 class="stage-title">Interactive Segment Explorer &amp; Cross-Filter Slice Lab</h2>
+        <p class="stage-desc">Switch organizational dimensions cleanly for Chi-Square-validated breakdown tables &amp; insights, or multi-filter cohorts across role, overtime, tenure, and risk tier.</p>
       </div>
       <span class="tag">Chi-Square &amp; Mann-Whitney U Validated</span>
     </div>
 
+    <!-- Clean 2:1 Segment Explorer Card (Inspired by unified UX) -->
+    <div class="card" style="margin-bottom:18px;" id="tourSegmentExplorer">
+      <div class="card-title">
+        <span>Organizational Segment Explorer <span class="tag" id="segStatBadge">&chi;&sup2; = 86.19, p = 2.75e-15</span></span>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <label for="segDim" style="font-size:0.75rem; font-weight:700; color:var(--muted);">DIMENSION:</label>
+          <select id="segDim" onchange="renderSegmentExplorer()" style="padding:5px 10px; border-radius:7px; border:1px solid var(--border-strong); background:var(--surface-subtle); color:var(--ink); font-size:0.81rem; font-weight:600;">
+            <option value="jobrole">Job Role (9 Roles)</option>
+            <option value="department">Department (3 Depts)</option>
+            <option value="tenure">Tenure Band (Years at Company)</option>
+            <option value="overtime">OverTime Status</option>
+            <option value="travel">Business Travel Frequency</option>
+            <option value="wlb">Work-Life Balance Rating</option>
+            <option value="stock">Stock Option Level</option>
+            <option value="education">Education Level</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid-2-1" style="margin-bottom:0;">
+        <div>
+          <div style="font-size:0.84rem; font-weight:700; color:var(--ink-soft); margin-bottom:10px;" id="segChartTitle">Attrition Rate by Job Role (%)</div>
+          <div id="barSegMain"></div>
+        </div>
+        <div style="display:flex; flex-direction:column; justify-content:space-between; gap:12px;">
+          <div style="overflow-x:auto;"><table id="tblSegBreakdown"></table></div>
+          <div class="callout sage" id="segInsightBox" style="margin-bottom:0;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Multi-Filter Deep Slice Lab -->
     <div class="filter-bar" id="tourFilters">
       <div class="fg"><label>Department</label><select id="fDept" onchange="updateEDA()"></select></div>
       <div class="fg"><label>Job Role</label><select id="fRole" onchange="updateEDA()"></select></div>
       <div class="fg"><label>OverTime</label><select id="fOT" onchange="updateEDA()"><option value="ALL">All</option><option value="Yes">Yes</option><option value="No">No</option></select></div>
       <div class="fg"><label>Tenure Band</label><select id="fTen" onchange="updateEDA()"><option value="ALL">All</option><option value="0-1 yr">0-1 yr</option><option value="2-3 yrs">2-3 yrs</option><option value="4-6 yrs">4-6 yrs</option><option value="7-10 yrs">7-10 yrs</option><option value="11+ yrs">11+ yrs</option></select></div>
       <div class="fg"><label>Risk Tier</label><select id="fTier" onchange="updateEDA()"><option value="ALL">All Tiers</option><option value="High Risk">High Risk</option><option value="Elevated Risk">Elevated Risk</option><option value="Moderate Risk">Moderate Risk</option><option value="Low Risk">Low Risk</option></select></div>
-      <div><button class="btn" style="width:100%;" onclick="resetFilters()">Reset Filters</button></div>
+      <div><button class="btn" style="width:100%;" onclick="resetFilters()">Reset Slice</button></div>
     </div>
 
     <div class="kpi-row">
-      <div class="kpi"><div class="kpi-lbl">Cohort Headcount</div><div class="kpi-val" id="kHead">-</div><div class="kpi-sub">Matching current filters</div></div>
-      <div class="kpi"><div class="kpi-lbl">Cohort Attrition Rate</div><div class="kpi-val" id="kRate">-</div><div class="kpi-sub" id="kRateSub">-</div></div>
+      <div class="kpi"><div class="kpi-lbl">Slice Headcount</div><div class="kpi-val" id="kHead">-</div><div class="kpi-sub">Matching slice filters</div></div>
+      <div class="kpi"><div class="kpi-lbl">Slice Attrition Rate</div><div class="kpi-val" id="kRate">-</div><div class="kpi-sub" id="kRateSub">-</div></div>
       <div class="kpi"><div class="kpi-lbl">OverTime Share</div><div class="kpi-val" id="kOT">-</div><div class="kpi-sub">2.93&times; risk multiplier</div></div>
       <div class="kpi"><div class="kpi-lbl">Mean Monthly Income</div><div class="kpi-val" id="kInc">-</div><div class="kpi-sub" id="kIncSub">-</div></div>
     </div>
 
     <div class="grid-2">
-      <div class="card"><div class="card-title">Attrition Rate &amp; Volume by Job Role <span class="tag">Filtered</span></div><div id="barJobRoles"></div></div>
-      <div class="card"><div class="card-title">Mean Monthly Income by Education &amp; Attrition <span class="tag">Grouped Bars</span></div><div id="svgGroupedEdu"></div></div>
+      <div class="card" id="tourScatter"><div class="card-title">Age vs Monthly Income Scatter Explorer <span class="tag">Slice Reactive</span></div><div id="svgScatterAgeIncome"></div></div>
+      <div class="card"><div class="card-title">Mean Income by Education &amp; Attrition <span class="tag">Slice Reactive</span></div><div id="svgGroupedEdu"></div></div>
     </div>
 
     <div class="grid-2">
-      <div class="card" id="tourScatter"><div class="card-title">Age vs Monthly Income Scatter Explorer <span class="tag">Hover Points</span></div><div id="svgScatterAgeIncome"></div></div>
       <div class="card">
-        <div class="card-title">OverTime &times; Work-Life Balance Heatmap <span class="tag">Attrition %</span></div>
-        <div id="burnoutHeatmap" style="margin-bottom:18px;"></div>
-        <div class="card-title" style="margin-top:8px;">Commute Distance by Job Role (Leave vs Stay)</div>
+        <div class="card-title">OverTime &times; Work-Life Balance Burnout Matrix <span class="tag">Attrition %</span></div>
+        <div id="burnoutHeatmap" style="margin-bottom:16px;"></div>
+        <div class="card-title" style="margin-top:6px;">Commute Distance by Role (Leave vs Stay)</div>
         <div id="barCommuteRole"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Filtered Job Role Ranking <span class="tag">Active Slice</span></div>
+        <div id="barJobRoles"></div>
       </div>
     </div>
 
     <div class="grid-2">
-      <div class="card"><div class="card-title">Top Categorical Tests (Chi-Square &amp; Cram&eacute;r&rsquo;s V)</div><table id="tblStatCat"></table></div>
-      <div class="card"><div class="card-title">Top Numeric Tests (Mann-Whitney U &amp; Rank-Biserial r)</div><table id="tblStatNum"></table></div>
+      <div class="card"><div class="card-title">Formal Categorical Tests (Chi-Square &amp; Cram&eacute;r&rsquo;s V)</div><table id="tblStatCat"></table></div>
+      <div class="card"><div class="card-title">Formal Numeric Tests (Mann-Whitney U &amp; Rank-Biserial r)</div><table id="tblStatNum"></table></div>
     </div>
 
     <div class="stage-footer">
-      <button class="btn" onclick="goStage(1)">&larr; Previous: 02 Cleaning</button>
-      <button class="btn btn-primary" onclick="goStage(3)">Next: 04 ML Models &amp; Evaluation &rarr;</button>
+      <button class="btn" onclick="goStage(1)">&larr; Previous: 02 Audit &amp; Imputation</button>
+      <button class="btn btn-primary" onclick="goStage(3)">Next: 04 ML Arena &amp; Matrix &rarr;</button>
     </div>
   </section>
 
-  <!-- STAGE 04: ML MODELS & EVALUATION -->
+  <!-- STAGE 04: ML ARENA & INTERACTIVE CONFUSION MATRIX -->
   <section class="stage" id="stage3">
     <div class="stage-header">
       <div>
-        <div class="stage-eyebrow">Stage 04 of 07 &bull; Zero-Leakage Modeling &amp; Benchmarking</div>
-        <h2 class="stage-title">Feature Engineering Ablation, 15-Model Benchmark &amp; Test Curves</h2>
-        <p class="stage-desc">Comparing linear, bagging, gradient boosted (XGBoost, LightGBM, CatBoost), neural, SVM, and meta-ensemble models under strict stratified CV isolation.</p>
+        <div class="stage-eyebrow">Stage 04 of 07 &bull; Zero-Leakage Training, Ablations &amp; Evaluation</div>
+        <h2 class="stage-title">15-Model Leaderboard, Interactive Confusion Matrix &amp; Test Curves</h2>
+        <p class="stage-desc">Click any of the 15 benchmarked models below to inspect its exact holdout Confusion Matrix (`n = 294`) at both OOF-tuned and default cutoffs.</p>
       </div>
       <span class="tag">Champion: {champ_name}</span>
     </div>
 
     <div class="callout sage">
-      <strong>Why Regularized ElasticNet Logistic Regression Won ({champ_cv_auc:.4f} CV AUC / {champ_test_auc:.4f} Test AUC):</strong> With 81 domain &amp; peer-relative engineered features (<code>FirstYearTenureFlag</code>, <code>NoStockFlag</code>, <code>LowRatingCount</code>, <code>BurnoutRiskIndex</code>, <code>IncomeToPeerMedianRatio</code>) across 1,176 training rows, ElasticNet (C=0.254, l1_ratio=0.708) captures smooth additive risk without overfitting and achieves the lowest Brier score (<strong>{champ_test_res['brier_score']:.4f}</strong>).
-    </div>
-
-    <div class="grid-2" id="tourCurves">
-      <div class="card"><div class="card-title">Locked Test ROC Curves (n = 294) <span class="tag">Interactive</span></div><div id="svgROC"></div></div>
-      <div class="card"><div class="card-title">Locked Test Precision-Recall Curves ({pr_lift}&times; Lift) <span class="tag">Imbalanced Focus</span></div><div id="svgPR"></div></div>
+      <strong>Why Regularized ElasticNet Logistic Regression Leads ({champ_cv_auc:.4f} CV AUC / {champ_test_auc:.4f} Test AUC):</strong> Our domain &amp; peer-relative feature transformer (81 encoded columns: <code>FirstYearTenureFlag</code>, <code>NoStockFlag</code>, <code>BurnoutRiskIndex</code>, <code>IncomeToPeerMedianRatio</code>) linearized key interactions on 1,176 training rows, allowing ElasticNet (C=0.254, l1_ratio=0.708) to generalize cleanly with minimal variance and lowest test Brier error (<strong>{champ_test_res['brier_score']:.4f}</strong>).
     </div>
 
     <div class="grid-2">
+      <div class="card"><div class="card-title">Top Contenders: ROC-AUC vs PR-AUC vs Test F1 <span class="tag">Holdout n=294</span></div><div id="svgModelCompare"></div></div>
       <div class="card">
-        <div class="card-title">15-Model Zero-Leakage Leaderboard <span class="tag">Sorted by CV AUC</span></div>
-        <div style="overflow-x:auto;"><table id="tblModels"></table></div>
-      </div>
-      <div class="card">
-        <div class="card-title">Feature Engineering &amp; Imbalance Ablation (5-Fold CV) <span class="tag">ROC-AUC &amp; PR-AUC</span></div>
+        <div class="card-title">Feature Engineering &amp; Imbalance Ablations (5-Fold CV) <span class="tag">LogReg Series</span></div>
         <div id="svgAblation"></div>
-        <p style="font-size:0.81rem; color:var(--muted); margin-top:10px;">
-          Domain feature engineering lifted Logistic Regression CV PR-AUC from <strong>0.6534 &rarr; 0.6900 (+0.0366)</strong>. Preserving natural priors + OOF threshold tuning outperformed SMOTE on calibration.
-        </p>
+        <p style="font-size:0.8rem; color:var(--muted); margin:10px 0 0;">Engineering lifted LogReg CV PR-AUC from 0.6534 to <strong>0.6900 (+0.0366)</strong>; natural priors + OOF tuning beat SMOTE on probability calibration.</p>
+      </div>
+    </div>
+
+    <div class="grid-2" id="tourCurves">
+      <div class="card"><div class="card-title">Locked Test ROC Curves (n = 294) <span class="tag">Interactive Hover</span></div><div id="svgROC"></div></div>
+      <div class="card"><div class="card-title">Locked Test Precision-Recall Curves ({pr_lift}&times; Lift) <span class="tag">Imbalance Focus</span></div><div id="svgPR"></div></div>
+    </div>
+
+    <!-- Click-Any-Model Benchmark Table + Live Holdout Confusion Matrix -->
+    <div class="card" id="tourModelMatrix">
+      <div class="card-title">
+        <span>Full 15-Model Benchmark &amp; Interactive Holdout Confusion Matrix <span class="tag" id="selectedModelBadge">Selected: {champ_name}</span></span>
+        <div class="preset-row" style="margin-bottom:0;">
+          <button class="preset-btn active" id="cmModeOptBtn" onclick="setCmMode('opt')">@ OOF F1-Opt Threshold</button>
+          <button class="preset-btn" id="cmMode50Btn" onclick="setCmMode('50')">@ 0.50 Default Cutoff</button>
+        </div>
+      </div>
+      <div class="grid-2-1" style="margin-bottom:0;">
+        <div style="overflow-x:auto; max-height:420px; overflow-y:auto;"><table id="tblModels"></table></div>
+        <div style="background:var(--surface-subtle); border:1px solid var(--border); border-radius:10px; padding:16px;">
+          <div style="font-size:0.74rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--muted); margin-bottom:4px;">Holdout Confusion Matrix (n = 294)</div>
+          <div style="font-size:0.78rem; color:var(--ink-soft); margin-bottom:10px;" id="cmThreshLbl">Cutoff t* = {champ_t_opt:.3f}</div>
+          <div class="cm-grid">
+            <div class="cm-box tn"><div class="cm-l">True Negative (Stay)</div><div class="cm-n" id="mCmTN">-</div></div>
+            <div class="cm-box fp"><div class="cm-l">False Positive (Flagged)</div><div class="cm-n" id="mCmFP">-</div></div>
+            <div class="cm-box fn"><div class="cm-l">False Negative (Missed)</div><div class="cm-n" id="mCmFN">-</div></div>
+            <div class="cm-box tp"><div class="cm-l">True Positive (Caught)</div><div class="cm-n" id="mCmTP">-</div></div>
+          </div>
+          <div class="kpi-row" style="grid-template-columns:repeat(3,1fr); margin-top:12px; margin-bottom:10px;">
+            <div class="kpi" style="padding:8px 10px;"><div class="kpi-lbl">Prec</div><div class="kpi-val" style="font-size:1.05rem;" id="mCmPrec">-</div></div>
+            <div class="kpi" style="padding:8px 10px;"><div class="kpi-lbl">Rec</div><div class="kpi-val" style="font-size:1.05rem;" id="mCmRec">-</div></div>
+            <div class="kpi" style="padding:8px 10px;"><div class="kpi-lbl">F1</div><div class="kpi-val" style="font-size:1.05rem;" id="mCmF1">-</div></div>
+          </div>
+          <p id="mCmNote" style="font-size:0.79rem; color:var(--ink-soft); margin:0; line-height:1.45;"></p>
+        </div>
       </div>
     </div>
 
     <div class="stage-footer">
-      <button class="btn" onclick="goStage(2)">&larr; Previous: 03 Exploratory Insights</button>
-      <button class="btn btn-primary" onclick="goStage(4)">Next: 05 Explainability &amp; Fairness &rarr;</button>
+      <button class="btn" onclick="goStage(2)">&larr; Previous: 03 Segment &amp; Slice EDA</button>
+      <button class="btn btn-primary" onclick="goStage(4)">Next: 05 XAI &amp; Fairness &rarr;</button>
     </div>
   </section>
 
@@ -922,69 +1100,79 @@ def build_dashboard() -> str:
   <section class="stage" id="stage4">
     <div class="stage-header">
       <div>
-        <div class="stage-eyebrow">Stage 05 of 07 &bull; Interpretability, Error Cohorts &amp; AIF360 Fairness</div>
-        <h2 class="stage-title">Model Explainability, Error Radar &amp; Bias Mitigation Audit</h2>
-        <p class="stage-desc">Triangulating feature drivers via Permutation Importance, CatBoost SHAP, and Logistic Odds Ratios, alongside cohort error profiling and Kamiran-Calders Reweighing.</p>
+        <div class="stage-eyebrow">Stage 05 of 07 &bull; Feature Attributions, Error Profiling &amp; AIF360 Audit</div>
+        <h2 class="stage-title">Explainability (Odds / SHAP), Error Radar &amp; Algorithmic Fairness</h2>
+        <p class="stage-desc">Triangulating directional linear odds with non-linear CatBoost SHAP attributions, profiling error cohorts, and demonstrating Kamiran-Calders parity mitigation.</p>
       </div>
-      <span class="tag">Gender &amp; Age 4/5ths Parity Audit</span>
+      <span class="tag">DI &isin; [0.80, 1.25] Target</span>
     </div>
 
     <div class="grid-2">
-      <div class="card"><div class="card-title">Standardized Logistic Odds Ratios <span class="tag">Global Direction</span></div><div id="barOdds"></div></div>
-      <div class="card"><div class="card-title">CatBoost Mean |SHAP| Attributions <span class="tag">Non-Linear</span></div><div id="barSHAP"></div></div>
+      <div class="card"><div class="card-title">Directional Log-Odds Ratios <span class="tag">Terracotta Risk vs Sage Protective</span></div><div id="barOdds"></div></div>
+      <div class="card"><div class="card-title">CatBoost Mean |SHAP| Attributions <span class="tag">Tree Global Magnitude</span></div><div id="barSHAP"></div></div>
     </div>
 
     <div class="grid-2">
       <div class="card" id="tourRadar">
-        <div class="card-title">6-Axis Error Cohort Radar (Test Set TP / FN / FP / TN) <span class="tag">Cohort Limits</span></div>
+        <div class="card-title">6-Axis Error Cohort Radar (TP / FN / FP / TN) <span class="tag">Test Cohort Profiles</span></div>
         <div id="svgRadar"></div>
       </div>
       <div class="card" id="tourFairness">
-        <div class="card-title">Algorithmic Fairness 4/5ths Audit &amp; Reweighing <span class="tag">AIF360</span></div>
+        <div class="card-title">4/5ths Disparate Impact Visual Comparison <span class="tag">0.80 Threshold Line</span></div>
         <div id="svgFairness"></div>
-        <table id="tblFairness" style="margin-top:10px;"></table>
-        <p style="font-size:0.8rem; color:var(--muted); margin:10px 0 0;">
-          Gender passes parity natively (DIR = 1.005). Age &lt;30 flags disparity ({age_dir_plain:.3f}) due to higher early-career turnover; Kamiran-Calders Reweighing restores Age parity to <strong>{age_dir_rw:.3f}</strong> inside [0.80, 1.25] while improving XGBoost Test AUC!
-        </p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">IBM AIF360-Aligned Group Fairness Audit Table (Holdout n = 294) <span class="tag">Baseline vs Kamiran-Calders Reweighing</span></div>
+      <div style="overflow-x:auto;"><table id="tblFairness"></table></div>
+      <div class="grid-2" style="margin-top:16px; margin-bottom:0;">
+        <div class="callout sage" style="margin-bottom:0;">
+          <strong>Key Finding 1 — Native Gender Parity ({gender_dir:.3f}):</strong> Our Champion ElasticNet model satisfies the 4/5ths rule for Gender natively (SPD = +0.004, EOD = +0.035), while Kamiran-Calders sample reweighing keeps LR ROC-AUC virtually unchanged (0.834 &rarr; 0.832).
+        </div>
+        <div class="callout amber" style="margin-bottom:0;">
+          <strong>Key Finding 2 — Structural Age Disparity &amp; Proxy Effect:</strong> Age &lt;30 shows genuine higher turnover, driving lower DIR ({age_champ_dir:.3f} Champion / {age_dir_plain:.3f} XGB). Kamiran-Calders Reweighing restores Age DIR to <strong>{age_dir_rw:.3f}</strong> inside [0.80, 1.25] while even lifting XGBoost Test AUC (0.796 &rarr; 0.804).
+        </div>
       </div>
     </div>
 
     <div class="stage-footer">
-      <button class="btn" onclick="goStage(3)">&larr; Previous: 04 ML Models</button>
-      <button class="btn btn-primary" onclick="goStage(5)">Next: 06 Multi-Simulation Lab &rarr;</button>
+      <button class="btn" onclick="goStage(3)">&larr; Previous: 04 ML Arena</button>
+      <button class="btn btn-primary" onclick="goStage(5)">Next: 06 Simulation Studio &rarr;</button>
     </div>
   </section>
 
-  <!-- STAGE 06: MULTI-SIMULATION LAB -->
+  <!-- STAGE 06: UNIFIED 4-LAB SIMULATION STUDIO -->
   <section class="stage" id="stage5">
     <div class="stage-header">
       <div>
-        <div class="stage-eyebrow">Stage 06 of 07 &bull; Interactive Simulation Mode</div>
-        <h2 class="stage-title">Multi-Scenario Workforce Simulation Lab</h2>
-        <p class="stage-desc">Run, save, and compare multiple hypothetical cohort scenarios, organization-wide policy simulations across all 1,470 employees, and decision-threshold operating points.</p>
+        <div class="stage-eyebrow">Stage 06 of 07 &bull; Interactive Simulation Studio</div>
+        <h2 class="stage-title">Multi-Simulation Workforce &amp; Policy Studio (4 Interactive Labs)</h2>
+        <p class="stage-desc">Combine What-If scenario comparisons, live 1,470-employee ML policy re-scoring, fast observational cohort-gap projections, and holdout decision-threshold ROI optimization.</p>
       </div>
       <span class="tag">Exact Sklearn Math &bull; Multi-Run Compare</span>
     </div>
 
     <div class="sim-tabs" id="tourSimTabs">
-      <button class="sim-tab active" onclick="switchSimPane('simA', this)">A. Cohort Scenario Comparison (Save Multiple Runs)</button>
-      <button class="sim-tab" onclick="switchSimPane('simB', this)">B. Org-Wide Policy Simulator (All 1,470 Employees)</button>
-      <button class="sim-tab" onclick="switchSimPane('simC', this)">C. Decision Threshold &amp; ROI Operating Points</button>
+      <button class="sim-tab active" onclick="switchSimPane('simA', this)">A. Cohort Scenario &amp; Multi-Run Compare</button>
+      <button class="sim-tab" onclick="switchSimPane('simB', this)">B. 1,470-Staff ML Policy Simulator</button>
+      <button class="sim-tab" onclick="switchSimPane('simD', this)">C. Organizational Cohort-Gap Estimator (0.70 Overlap)</button>
+      <button class="sim-tab" onclick="switchSimPane('simC', this)">D. Threshold &amp; Holdout ROI Optimizer</button>
     </div>
 
-    <!-- SIM A: Cohort Scenario + Multi-Scenario Comparison -->
+    <!-- SIM A -->
     <div class="sim-pane active" id="simA">
       <div class="preset-row">
-        <span style="font-size:0.78rem; font-weight:700; color:var(--muted); align-self:center;">Load Preset:</span>
+        <span style="font-size:0.76rem; font-weight:700; color:var(--muted);">Quick Presets:</span>
         <button class="preset-btn" onclick="applyCohortPreset('sales_high')">High-Risk Sales Rep</button>
         <button class="preset-btn" onclick="applyCohortPreset('lab_burnout')">Burnout Lab Tech</button>
         <button class="preset-btn" onclick="applyCohortPreset('early_hire')">First-Year Hire</button>
-        <button class="preset-btn" onclick="applyCohortPreset('balanced_safe')">Balanced Retention Target</button>
+        <button class="preset-btn" onclick="applyCohortPreset('balanced_safe')">Post-Intervention Target</button>
       </div>
 
       <div class="grid-2" id="tourPredictor">
         <div class="card">
-          <div class="card-title">Configure Hypothetical Cohort Scenario <span class="tag">Live Parameters</span></div>
+          <div class="card-title">Hypothetical Cohort Parameters <span class="tag">Live Sklearn Weights</span></div>
           <div class="sim-grid">
             <div class="fg" style="grid-column:span 2;"><label>Scenario Label</label><input type="text" id="pName" value="Custom Scenario" maxlength="60" /></div>
             <div class="fg"><label>Job Role</label><select id="pRole" onchange="runLivePredictor()"></select></div>
@@ -1004,14 +1192,14 @@ def build_dashboard() -> str:
             <div class="fg"><label>Distance (<span id="pDistLbl">14</span>m)</label><input type="range" id="pDist" min="1" max="29" value="14" oninput="runLivePredictor()" /></div>
             <div class="fg"><label>Companies (<span id="pNumCLbl">3</span>)</label><input type="range" id="pNumC" min="0" max="9" value="3" oninput="runLivePredictor()" /></div>
           </div>
-          <div style="margin-top:14px; display:flex; gap:10px;">
-            <button class="btn btn-primary" onclick="saveCohortSimulation()">+ Save Simulation to Compare</button>
+          <div style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn btn-primary" onclick="saveCohortSimulation()">+ Save Scenario to Compare</button>
             <button class="btn" onclick="resetCohortSims()">Reset Saved Demos</button>
           </div>
         </div>
 
         <div class="card">
-          <div class="card-title">Live Scenario Risk Gauge &amp; Local Drivers <span class="tag">Exact Weights</span></div>
+          <div class="card-title">Live Scenario Risk Gauge &amp; Log-Odds Drivers <span class="tag">Exact Parity</span></div>
           <div id="svgRiskGauge" style="display:flex; justify-content:center; margin-bottom:10px;"></div>
           <div id="liveWaterfall"></div>
         </div>
@@ -1024,28 +1212,28 @@ def build_dashboard() -> str:
       </div>
     </div>
 
-    <!-- SIM B: Batch 1,470-Employee Org Policy Simulator -->
+    <!-- SIM B -->
     <div class="sim-pane" id="simB">
       <div class="grid-2">
         <div class="card">
-          <div class="card-title">Workforce-Wide Retention Policy Levers <span class="tag">Simulated on All 1,470 Staff</span></div>
+          <div class="card-title">Org-Wide ML Retention Policy Levers <span class="tag">Live Re-Scoring (n=1,470)</span></div>
           <div class="preset-row">
             <button class="preset-btn" onclick="applyPolicyPreset('baseline')">Reset Baseline</button>
             <button class="preset-btn" onclick="applyPolicyPreset('overtime_relief')">OverTime Cap Only</button>
             <button class="preset-btn" onclick="applyPolicyPreset('equity_raise')">Pay + Stock Equity</button>
             <button class="preset-btn" onclick="applyPolicyPreset('comprehensive')">Comprehensive Pack</button>
           </div>
-          <div class="fg" style="margin-bottom:12px;"><label>Policy Simulation Name</label><input type="text" id="polName" value="Custom Retention Policy Pack" maxlength="60" /></div>
-          <div class="fg" style="margin-bottom:12px;"><label>Relieve Chronic OverTime (% of OverTime Staff): <strong id="polOTLbl">50%</strong></label><input type="range" id="polOT" min="0" max="100" step="10" value="50" oninput="runPolicySim()" /></div>
-          <div class="fg" style="margin-bottom:12px;"><label>Raise Pay for Sub-$4,500 Staff (+%): <strong id="polIncLbl">10%</strong></label><input type="range" id="polInc" min="0" max="25" step="5" value="10" oninput="runPolicySim()" /></div>
-          <div class="fg" style="margin-bottom:12px;"><label>Grant Stock Option Level 1 to Level-0 Staff (% Covered): <strong id="polStkLbl">50%</strong></label><input type="range" id="polStk" min="0" max="100" step="25" value="50" oninput="runPolicySim()" /></div>
-          <div class="fg" style="margin-bottom:12px;"><label>Manager &amp; WLB Improvement (+1 Point for Low-Rated Staff): <strong id="polWlbLbl">100%</strong></label><input type="range" id="polWlb" min="0" max="100" step="25" value="100" oninput="runPolicySim()" /></div>
-          <div class="fg" style="margin-bottom:14px;"><label>Rotate Frequent Business Travel to Rare (% Relieved): <strong id="polTrvLbl">50%</strong></label><input type="range" id="polTrv" min="0" max="100" step="25" value="50" oninput="runPolicySim()" /></div>
-          <button class="btn btn-primary" onclick="savePolicySnapshot()">+ Save Policy Simulation</button>
+          <div class="fg" style="margin-bottom:10px;"><label>Policy Pack Name</label><input type="text" id="polName" value="Custom Retention Policy Pack" maxlength="60" /></div>
+          <div class="fg" style="margin-bottom:10px;"><label>Relieve Chronic OverTime (% of OverTime Staff): <strong id="polOTLbl">50%</strong></label><input type="range" id="polOT" min="0" max="100" step="10" value="50" oninput="runPolicySim()" /></div>
+          <div class="fg" style="margin-bottom:10px;"><label>Raise Pay for Sub-$4,500 Staff (+%): <strong id="polIncLbl">10%</strong></label><input type="range" id="polInc" min="0" max="25" step="5" value="10" oninput="runPolicySim()" /></div>
+          <div class="fg" style="margin-bottom:10px;"><label>Grant Stock Option 1 to Level-0 Staff (%): <strong id="polStkLbl">50%</strong></label><input type="range" id="polStk" min="0" max="100" step="25" value="50" oninput="runPolicySim()" /></div>
+          <div class="fg" style="margin-bottom:10px;"><label>Manager &amp; WLB Coaching (+1 Point for Low-Rated): <strong id="polWlbLbl">100%</strong></label><input type="range" id="polWlb" min="0" max="100" step="25" value="100" oninput="runPolicySim()" /></div>
+          <div class="fg" style="margin-bottom:14px;"><label>Rotate Frequent Travel to Rare (% Relieved): <strong id="polTrvLbl">50%</strong></label><input type="range" id="polTrv" min="0" max="100" step="25" value="50" oninput="runPolicySim()" /></div>
+          <button class="btn btn-primary" onclick="savePolicySnapshot()">+ Save Policy Snapshot</button>
         </div>
 
         <div class="card">
-          <div class="card-title">Projected Organization-Wide Impact (n = 1,470) <span class="tag">Before vs After</span></div>
+          <div class="card-title">Projected Workforce Risk Impact (n = 1,470) <span class="tag">Before vs After</span></div>
           <div class="kpi-row" style="grid-template-columns:1fr 1fr; margin-bottom:14px;">
             <div class="kpi"><div class="kpi-lbl">Baseline Mean Risk</div><div class="kpi-val" id="polBaseRisk">-</div><div class="kpi-sub" id="polBaseHigh">-</div></div>
             <div class="kpi"><div class="kpi-lbl">Post-Policy Mean Risk</div><div class="kpi-val" style="color:var(--sage);" id="polNewRisk">-</div><div class="kpi-sub" id="polDeltaRisk">-</div></div>
@@ -1056,18 +1244,92 @@ def build_dashboard() -> str:
       </div>
 
       <div class="card">
-        <div class="card-title">Saved Policy Simulation Snapshots <span class="tag">Multi-Policy Matrix</span></div>
-        <table id="tblPolicySims"></table>
+        <div class="card-title">Saved Policy Snapshots <span class="tag">Multi-Policy Matrix</span></div>
+        <div style="overflow-x:auto;"><table id="tblPolicySims"></table></div>
       </div>
     </div>
 
-    <!-- SIM C: Decision Threshold & ROI Operating Points -->
+    <!-- SIM C (their Cohort-Gap Overlap Model) -->
+    <div class="sim-pane" id="simD">
+      <div class="card">
+        <div class="card-title">
+          <span>Organizational Cohort-Gap Retention Estimator <span class="tag">Observed Rate Differences &times; 0.70 Overlap Discount</span></span>
+          <button class="btn" onclick="resetGapSim()">Reset Levers</button>
+        </div>
+        <div class="grid-2" style="margin-bottom:0;">
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <div style="padding:12px 14px; border-radius:9px; background:var(--surface-subtle); border:1px solid var(--border);">
+              <div style="display:flex; justify-content:space-between; font-size:0.8rem; font-weight:700; margin-bottom:4px;">
+                <span>1. Overtime Workload Rebalancing (% of 416 OT Staff)</span>
+                <span id="gapOTVal" style="color:var(--sage);">0%</span>
+              </div>
+              <input id="gapOT" type="range" min="0" max="100" value="0" oninput="updateGapSim()" />
+              <div style="font-size:0.74rem; color:var(--muted);">Observed gap: 30.53% (OverTime) &rarr; 10.44% (No OverTime).</div>
+            </div>
+            <div style="padding:12px 14px; border-radius:9px; background:var(--surface-subtle); border:1px solid var(--border);">
+              <div style="display:flex; justify-content:space-between; font-size:0.8rem; font-weight:700; margin-bottom:4px;">
+                <span>2. First-Year Onboarding &amp; Mentorship (% of 215 0-1yr Staff)</span>
+                <span id="gapObVal" style="color:var(--sage);">0%</span>
+              </div>
+              <input id="gapOb" type="range" min="0" max="100" value="0" oninput="updateGapSim()" />
+              <div style="font-size:0.74rem; color:var(--muted);">Observed gap: 34.88% (0-1 yr) &rarr; 18.43% (2-3 yr).</div>
+            </div>
+            <div style="padding:12px 14px; border-radius:9px; background:var(--surface-subtle); border:1px solid var(--border);">
+              <div style="display:flex; justify-content:space-between; font-size:0.8rem; font-weight:700; margin-bottom:4px;">
+                <span>3. Frequent Travel Shift to Hybrid (% of 277 Travellers)</span>
+                <span id="gapTrVal" style="color:var(--sage);">0%</span>
+              </div>
+              <input id="gapTr" type="range" min="0" max="100" value="0" oninput="updateGapSim()" />
+              <div style="font-size:0.74rem; color:var(--muted);">Observed gap: 24.91% (Frequent Travel) &rarr; 14.96% (Travel Rarely).</div>
+            </div>
+            <div style="padding:12px 14px; border-radius:9px; background:var(--surface-subtle); border:1px solid var(--border);">
+              <div style="display:flex; justify-content:space-between; font-size:0.8rem; font-weight:700; margin-bottom:4px;">
+                <span>4. Work-Life Balance Coaching (Rating 1 &rarr; 3, n = 80)</span>
+                <span id="gapWlbVal" style="color:var(--sage);">0%</span>
+              </div>
+              <input id="gapWlb" type="range" min="0" max="100" value="0" oninput="updateGapSim()" />
+              <div style="font-size:0.74rem; color:var(--muted);">Observed gap: 31.25% (Bad WLB) &rarr; 14.22% (Better WLB).</div>
+            </div>
+          </div>
+
+          <div class="impact-panel">
+            <div>
+              <div style="font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; color:#7ad3c2;">Projected Organizational Impact (Illustrative)</div>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:12px;">
+                <div class="impact-subcard">
+                  <div style="font-size:0.74rem; color:#cbd5e1;">Baseline Attrition</div>
+                  <div style="font-size:1.55rem; font-weight:700;">16.12%</div>
+                  <div style="font-size:0.75rem; color:#cbd5e1;">237 departures / 1,470</div>
+                </div>
+                <div class="impact-subcard" style="border-color:rgba(122,211,194,0.45); background:rgba(39,110,97,0.3);">
+                  <div style="font-size:0.74rem; color:#a7f3d0;">Projected Attrition</div>
+                  <div id="gapNewRate" style="font-size:1.55rem; font-weight:700; color:#7ad3c2;">16.12%</div>
+                  <div id="gapNewCount" style="font-size:0.75rem; color:#a7f3d0;">237 departures / 1,470</div>
+                </div>
+              </div>
+              <div class="impact-subcard" style="margin-top:12px; display:flex; justify-content:space-between; align-items:center; gap:12px;">
+                <div>
+                  <div style="font-size:0.84rem; font-weight:600; color:#f1f5f9;">Estimated Departures Prevented</div>
+                  <div style="font-size:0.72rem; color:#cbd5e1;">Includes 30% overlap discount across cohorts (capped &le; 140)</div>
+                </div>
+                <div id="gapSaved" style="font-size:2.1rem; font-weight:800; color:#f6c453; font-variant-numeric:tabular-nums;">0</div>
+              </div>
+            </div>
+            <div style="font-size:0.76rem; color:#cbd5e1; border-top:1px solid rgba(255,255,255,0.16); padding-top:12px;">
+              <strong>Causality Guardrail:</strong> Illustrative estimates use observational segment differentials rather than causal uplift. Validate ROI using controlled pilot teams before company-wide rollout.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SIM D (Threshold & ROI) -->
     <div class="sim-pane" id="simC">
       <div class="grid-2">
         <div class="card" id="tourThreshold">
-          <div class="card-title">Test Cohort Decision Threshold &amp; Cost Simulator <span class="tag">n = 294 Locked Test</span></div>
+          <div class="card-title">Decision Threshold &amp; Cost Simulator <span class="tag">n = 294 Locked Test</span></div>
           <div style="margin-bottom:14px;">
-            <div style="display:flex; justify-content:space-between; font-weight:700; margin-bottom:6px;">
+            <div style="display:flex; justify-content:space-between; font-weight:700; margin-bottom:6px; flex-wrap:wrap; gap:6px;">
               <span>Decision Threshold (t): <span id="tVal">{champ_t_opt:.3f}</span></span>
               <div style="display:flex; gap:6px;">
                 <button class="preset-btn" onclick="setThresh(0.22)">High Recall (0.22)</button>
@@ -1088,10 +1350,10 @@ def build_dashboard() -> str:
             <div class="kpi"><div class="kpi-lbl">Prec / Rec</div><div class="kpi-val" style="font-size:1.05rem;" id="sPR">-</div></div>
           </div>
           <div class="cm-grid">
-            <div class="cm-box"><div class="cm-n" id="cmTN">-</div><div class="cm-l">True Negative (Stay)</div></div>
-            <div class="cm-box"><div class="cm-n" id="cmFP">-</div><div class="cm-l">False Positive (Outreach)</div></div>
-            <div class="cm-box"><div class="cm-n" id="cmFN">-</div><div class="cm-l">False Negative (Missed)</div></div>
-            <div class="cm-box"><div class="cm-n" id="cmTP">-</div><div class="cm-l">True Positive (Caught)</div></div>
+            <div class="cm-box tn"><div class="cm-l">True Negative (Stay)</div><div class="cm-n" id="cmTN">-</div></div>
+            <div class="cm-box fp"><div class="cm-l">False Positive (Outreach)</div><div class="cm-n" id="cmFP">-</div></div>
+            <div class="cm-box fn"><div class="cm-l">False Negative (Missed)</div><div class="cm-n" id="cmFN">-</div></div>
+            <div class="cm-box tp"><div class="cm-l">True Positive (Caught)</div><div class="cm-n" id="cmTP">-</div></div>
           </div>
           <div style="margin-top:12px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
             <span id="sROI" style="font-size:0.83rem; color:var(--ink-soft);"></span>
@@ -1099,15 +1361,15 @@ def build_dashboard() -> str:
           </div>
         </div>
         <div class="card">
-          <div class="card-title">Saved Threshold Operating-Point Comparison <span class="tag">Trade-Offs</span></div>
+          <div class="card-title">Saved Threshold Operating Points <span class="tag">ROI Comparison</span></div>
           <table id="tblThreshSims"></table>
         </div>
       </div>
     </div>
 
     <div class="stage-footer">
-      <button class="btn" onclick="goStage(4)">&larr; Previous: 05 Explainability &amp; Fairness</button>
-      <button class="btn btn-primary" onclick="goStage(6)">Next: 07 Playbook &amp; Safeguards &rarr;</button>
+      <button class="btn" onclick="goStage(4)">&larr; Previous: 05 XAI &amp; Fairness</button>
+      <button class="btn btn-primary" onclick="goStage(6)">Next: 07 Playbook &amp; Ethics &rarr;</button>
     </div>
   </section>
 
@@ -1115,33 +1377,33 @@ def build_dashboard() -> str:
   <section class="stage" id="stage6">
     <div class="stage-header">
       <div>
-        <div class="stage-eyebrow">Stage 07 of 07 &bull; Actionable Retention Strategy &amp; Governance</div>
-        <h2 class="stage-title">Organization-Level Recommendations &amp; Ethical Safeguards</h2>
-        <p class="stage-desc">Translating statistical, ML, and fairness findings into concrete HR interventions while preserving strict ethical and legal boundaries.</p>
+        <div class="stage-eyebrow">Stage 07 of 07 &bull; Actionable Interventions &amp; Governance</div>
+        <h2 class="stage-title">Retention Playbook &amp; Mandatory Ethical Safeguards</h2>
+        <p class="stage-desc">Evidence-based workforce policies backed by Chi-Square/Mann-Whitney significance, SHAP explanations, and strict governance guardrails.</p>
       </div>
-      <span class="tag">Final Recommendations</span>
+      <span class="tag">Datathon 2026 Final Recommendations</span>
     </div>
 
     <div class="grid-2" id="tourPlaybook">
       <div class="card">
-        <div class="card-title">Four Quantified Organization-Level Retention Pillars <span class="tag">Data-Backed</span></div>
-        <div class="callout sage"><strong>1. Overtime &amp; Travel Guardrails:</strong> OverTime multiplies attrition 2.93&times; (30.5% vs 10.4%); OverTime + Bad WLB hits 45.5%. Cap consecutive overtime streaks and rotate frequent-travel territories.</div>
-        <div class="callout"><strong>2. Sales Rep &amp; Lab Tech Career Tracks:</strong> Sales Reps depart at 39.8% (33/83) and Lab Techs represent the largest volume loss (62/259, 23.9%; OR 1.97&times;). Rebalance quotas and clarify technical promotion pathways.</div>
-        <div class="callout"><strong>3. First-Year Onboarding &amp; Manager Coaching:</strong> 0&ndash;1 yr hires leave at 34.9% vs 8.1% at 11+ yrs. Institute structured 30/90/180-day mentoring and frontline manager retention coaching.</div>
-        <div class="callout"><strong>4. Equity &amp; Pay-Band Benchmarking:</strong> <code>StockOptionLevel=0</code> leaves at 24.4% vs 7.6%&ndash;9.4% for Levels 1&ndash;2, and leavers earn lower median income across every education tier ($3,202 vs $5,204). Broaden retention equity grants and pay parity reviews.</div>
+        <div class="card-title">Four Organization-Level Retention Pillars <span class="tag">Cohort-Level Only</span></div>
+        <div class="callout sage"><strong>1. Overtime &amp; Travel Guardrails:</strong> OverTime multiplies attrition 2.93&times; (30.53% vs 10.44%); OverTime + Bad WLB hits 45.5%. Rotate frequent-travel territories and cap chronic overtime streaks.</div>
+        <div class="callout"><strong>2. Role-Specific Career Tracks:</strong> Sales Representatives depart at 39.76% (33/83) and Lab Techs represent the largest volume loss (62/259, 23.94%). Clarify technical promotion rubrics and stabilize early Sales compensation.</div>
+        <div class="callout"><strong>3. First-Year Onboarding &amp; Mentoring:</strong> 0&ndash;1 yr hires depart at 34.88% (75/215) vs 8.13% at 11+ yrs. Institute 30/90/180-day supportive check-ins and manager coaching.</div>
+        <div class="callout"><strong>4. Equity &amp; Pay-Band Parity Audits:</strong> <code>StockOptionLevel=0</code> leaves at 24.4% vs 7.6%&ndash;9.4% for Levels 1&ndash;2, and leavers earn systematically less across every Education tier ($3,202 vs $5,204 median).</div>
       </div>
 
       <div class="card">
-        <div class="card-title">Mandatory Ethical Safeguards &amp; Causal Limits <span class="tag">Governance</span></div>
-        <div class="callout warn"><strong>Strictly Prohibited Individual Action:</strong> At optimal F1 threshold, nearly half of flagged employees stay (FP), and younger workers (&lt;30) show disparate impact (DIR={age_dir_plain:.3f}). Individual risk scores MUST NEVER trigger termination, pay freezes, or promotion denial.</div>
-        <div class="callout"><strong>Correlation Is Not Causation:</strong> Static cross-sectional snapshots exhibit structural confounding (leavers inherently have shorter tenure and lower rank at departure). Missed senior leavers (FN) exit for external life/offer factors absent from HR tables.</div>
-        <div class="callout"><strong>Synthetic Scope &amp; Production Roadmap:</strong> Built exclusively on IBM&rsquo;s synthetic benchmark (ODbL v1.0 / DbCL v1.0). Real-world adoption requires longitudinal survival modeling, local calibration, Kamiran-Calders fairness gating, and continuous drift audits.</div>
+        <div class="card-title">Ethical Safeguards &amp; Scope Boundaries <span class="tag">Minimum Cohort n &ge; 10</span></div>
+        <div class="callout warn"><strong>Strictly Zero Individual Employment Decisions:</strong> Nearly half of OOF-flagged employees remain loyal (50.9% precision), 19 leavers are missed, and Age &lt;30 fails 4/5ths parity (DIR={age_champ_dir:.3f}). Predictions must never guide hiring, termination, raises, or discipline.</div>
+        <div class="callout"><strong>Statistical Association &ne; Causation:</strong> Static snapshots conflate career survival with voluntary departure (veterans remain by selection). Controlled A/B pilots must validate causal retention uplift.</div>
+        <div class="callout"><strong>Synthetic Scope &amp; Security Controls:</strong> Built strictly on IBM&rsquo;s synthetic HR benchmark (Kaggle / AIF360 Apache-2.0) inside an offline CSP-locked single-file web application with zero external telemetry.</div>
       </div>
     </div>
 
     <div class="stage-footer">
-      <button class="btn" onclick="goStage(5)">&larr; Previous: 06 Multi-Simulation Lab</button>
-      <button class="btn btn-sage" onclick="goStage(0)">Restart Sequential Walkthrough (01) &#8634;</button>
+      <button class="btn" onclick="goStage(5)">&larr; Previous: 06 Simulation Studio</button>
+      <button class="btn btn-sage" onclick="goStage(0)">Restart Walkthrough (01) &#8634;</button>
     </div>
   </section>
 </main>
@@ -1151,9 +1413,15 @@ const D = {payload_json};
 const TIP = document.getElementById('svgTooltip');
 const STAGE_COUNT = 7;
 let curStage = 0;
+let cmMode = 'opt';
+let selectedModelIdx = 0;
 
 function escHtml(v) {{
   return String(v ?? '').replace(/[&<>"']/g, ch => ({{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}}[ch]));
+}}
+function numClamp(v, lo, hi, fallback) {{
+  const n = Number(v);
+  return Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : fallback;
 }}
 
 function showTip(e, html) {{
@@ -1172,10 +1440,7 @@ function hideTip() {{ TIP.style.display = 'none'; }}
 function goStage(idx) {{
   curStage = Math.max(0, Math.min(STAGE_COUNT - 1, idx));
   document.querySelectorAll('.stage').forEach((s, i) => s.classList.toggle('active', i === curStage));
-  document.querySelectorAll('.step-pill').forEach((b, i) => {{
-    b.classList.toggle('active', i === curStage);
-    if (i < curStage) b.classList.add('visited');
-  }});
+  document.querySelectorAll('.step-pill').forEach((b, i) => b.classList.toggle('active', i === curStage));
   window.scrollTo({{ top: 0, behavior: 'smooth' }});
 }}
 
@@ -1228,17 +1493,17 @@ function drawDonut(elId, slices, innerRatio=0.58, centerTitle='') {{
       dPath = `M ${{cx}} ${{cy}} L ${{x1}} ${{y1}} A ${{R}} ${{R}} 0 ${{large}} 1 ${{x2}} ${{y2}} Z`;
     }}
     paths += `<path d="${{dPath}}" fill="${{s.color}}" stroke="var(--surface)" stroke-width="2" style="cursor:pointer;"
-      onmousemove="showTip(event, '${{s.label}}: <b>${{s.val}}</b> (${{(frac*100).toFixed(1)}}%)')" onmouseout="hideTip()"/>`;
+      data-lbl="${{escHtml(s.label)}}" data-val="${{s.val}} (${{(frac*100).toFixed(1)}}%)" onmousemove="showDataTip(event, this)" onmouseout="hideTip()"/>`;
     angle = a2;
   }});
   const legend = slices.map(s => `<div style="display:flex;align-items:center;justify-content:space-between;font-size:0.79rem;margin-bottom:5px;">
-    <span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${{s.color}};margin-right:6px;"></span>${{s.label}}</span>
+    <span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${{s.color}};margin-right:6px;"></span>${{escHtml(s.label)}}</span>
     <strong>${{s.val}} (${{((s.val/total)*100).toFixed(1)}}%)</strong></div>`).join('');
   document.getElementById(elId).innerHTML = `
     <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;justify-content:center;">
       <svg width="210" height="200" viewBox="0 0 210 200">${{paths}}
         ${{innerRatio>0 ? `<text x="${{cx}}" y="${{cy-4}}" text-anchor="middle" font-size="18" font-weight="700" fill="var(--ink)">${{total}}</text>
-        <text x="${{cx}}" y="${{cy+14}}" text-anchor="middle" font-size="10" font-weight="600" fill="var(--muted)">${{centerTitle}}</text>` : ''}}
+        <text x="${{cx}}" y="${{cy+14}}" text-anchor="middle" font-size="10" font-weight="600" fill="var(--muted)">${{escHtml(centerTitle)}}</text>` : ''}}
       </svg>
       <div style="flex:1; min-width:150px;">${{legend}}</div>
     </div>`;
@@ -1260,19 +1525,19 @@ function renderBars(elId, items, maxV, colorFn) {{
 
 function drawPipelineFlow() {{
   const steps = [
-    ['Archive 1 + 2', '2,940 Raw Rows', '#3b5978'],
-    ['SHA-256 Dedup', '1,470 Unique (-1,470)', '#2f6f62'],
-    ['Hygiene Audit', '0 NaNs, Drop 3+ID', '#52525b'],
-    ['80/20 Split', '1,176 Tr / 294 Test', '#3f3f46'],
-    ['MICE + GroupFE', 'R²={imp_best_r2:.3f}, 81 Cols', '#9a6726'],
-    ['15 ML + Stack', '{champ_cv_auc:.4f} CV AUC', '#a94438'],
+    ['Archive 1 + 2', '2,940 Raw Rows', '#335473'],
+    ['SHA-256 Dedup', '1,470 Unique (-1,470)', '#276e61'],
+    ['Hygiene & IQR', '0 NaNs, Outliers Scaled', '#434854'],
+    ['80/20 Split', '1,176 Tr / 294 Test', '#1f2937'],
+    ['MICE + GroupFE', 'R²={imp_best_r2:.3f}, 81 Cols', '#9b6422'],
+    ['15 ML + Stack', '{champ_cv_auc:.4f} CV AUC', '#b24337'],
   ];
   let svg = '';
   steps.forEach((s, i) => {{
     const x = 10 + i*175;
     svg += `<rect x="${{x}}" y="12" width="152" height="68" rx="8" fill="${{s[2]}}"/>
       <text x="${{x+76}}" y="40" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">${{s[0]}}</text>
-      <text x="${{x+76}}" y="60" text-anchor="middle" font-size="10.2" font-weight="500" fill="#f4f4f5">${{s[1]}}</text>`;
+      <text x="${{x+76}}" y="60" text-anchor="middle" font-size="10.2" font-weight="500" fill="#f3f4f6">${{s[1]}}</text>`;
     if (i < steps.length - 1) svg += `<path d="M ${{x+154}} 46 L ${{x+173}} 46" stroke="var(--muted)" stroke-width="2" marker-end="url(#arr)"/>`;
   }});
   document.getElementById('svgPipelineFlow').innerHTML = `<svg viewBox="0 0 1055 92" style="width:100%;height:auto;">
@@ -1282,32 +1547,32 @@ function drawPipelineFlow() {{
 function renderStages1And2() {{
   drawPipelineFlow();
   drawDonut('svgDonutStage1', [
-    {{label:'Retained (No)', val:1233, color:'#3b5978'}},
-    {{label:'Attrited (Yes)', val:237, color:'#a94438'}},
+    {{label:'Retained (No)', val:1233, color:'#335473'}},
+    {{label:'Attrited (Yes)', val:237, color:'#b24337'}},
   ], 0.58, 'Records');
 
   const tCounts = ['Low Risk','Moderate Risk','Elevated Risk','High Risk'].map((t,idx) => ({{
     label: t, val: D.records.filter(x=>x.tier===t).length,
-    color: ['#2f6f62','#3b5978','#9a6726','#a94438'][idx]
+    color: ['#276e61','#335473','#9b6422','#b24337'][idx]
   }}));
   drawDonut('svgPieRiskStage2', tCounts, 0.0, '');
 
   drawDonut('svgDonutDeptStage2', [
-    {{label:'R&D Departures', val: D.records.filter(x=>x.d==='Research & Development'&&x.y===1).length, color:'#3b5978'}},
-    {{label:'Sales Departures', val: D.records.filter(x=>x.d==='Sales'&&x.y===1).length, color:'#a94438'}},
-    {{label:'HR Departures', val: D.records.filter(x=>x.d==='Human Resources'&&x.y===1).length, color:'#9a6726'}},
+    {{label:'R&D Departures', val: D.records.filter(x=>x.d==='Research & Development'&&x.y===1).length, color:'#335473'}},
+    {{label:'Sales Departures', val: D.records.filter(x=>x.d==='Sales'&&x.y===1).length, color:'#b24337'}},
+    {{label:'HR Departures', val: D.records.filter(x=>x.d==='Human Resources'&&x.y===1).length, color:'#9b6422'}},
   ], 0.56, '237 Left');
 
   const imps = D.imputation.benchmark_results;
   const fields = ['MonthlyIncome', 'TotalWorkingYears', 'YearsAtCompany', 'Age'];
-  const colors = ['#2f6f62', '#3b5978', '#a1a1aa'];
+  const colors = ['#276e61', '#335473', '#9ca3af'];
   const W=540, H=230, padL=45, padB=40, padT=18, padR=14, gW=(W-padL-padR)/fields.length;
   let bars = '', grid = '';
   fields.forEach((f, fi) => {{
     imps.forEach((imp, ii) => {{
       const r2 = imp.per_field[f].r2, bh = Math.max(0.02, r2)*(H-padT-padB), bx = padL+fi*gW+10+ii*28;
       bars += `<rect x="${{bx}}" y="${{H-padB-bh}}" width="24" height="${{bh}}" fill="${{colors[ii]}}" rx="3"
-        onmousemove="showTip(event, '${{imp.imputer}}<br>${{f}} R² = <b>${{r2.toFixed(3)}}</b> | RMSE = ${{imp.per_field[f].rmse}}')" onmouseout="hideTip()"/>`;
+        data-lbl="${{escHtml(imp.imputer)}} (${{f}})" data-val="R²=${{r2.toFixed(3)}} | RMSE=${{imp.per_field[f].rmse}}" onmousemove="showDataTip(event, this)" onmouseout="hideTip()"/>`;
     }});
     bars += `<text x="${{padL+fi*gW+48}}" y="${{H-padB+16}}" text-anchor="middle" font-size="10" font-weight="600" fill="var(--ink-soft)">${{f}}</text>`;
   }});
@@ -1317,12 +1582,102 @@ function renderStages1And2() {{
       <text x="${{padL-6}}" y="${{yy+4}}" text-anchor="end" font-size="9.5" fill="var(--muted)">${{v.toFixed(2)}}</text>`;
   }});
   document.getElementById('svgImputeBars').innerHTML = `
-    <div style="display:flex;gap:12px;font-size:0.75rem;font-weight:600;flex-wrap:wrap;margin-bottom:6px;color:var(--ink-soft);">
-      <span><span style="display:inline-block;width:10px;height:10px;background:#2f6f62;margin-right:4px;"></span>MICE BayesianRidge (0.731)</span>
-      <span><span style="display:inline-block;width:10px;height:10px;background:#3b5978;margin-right:4px;"></span>KNN k=5 (0.649)</span>
-      <span><span style="display:inline-block;width:10px;height:10px;background:#a1a1aa;margin-right:4px;"></span>Median (-0.076)</span>
+    <div style="display:flex;gap:12px;font-size:0.74rem;font-weight:600;flex-wrap:wrap;margin-bottom:6px;color:var(--ink-soft);">
+      <span><span style="display:inline-block;width:10px;height:10px;background:#276e61;margin-right:4px;"></span>MICE BayesianRidge (0.731)</span>
+      <span><span style="display:inline-block;width:10px;height:10px;background:#335473;margin-right:4px;"></span>KNN k=5 (0.649)</span>
+      <span><span style="display:inline-block;width:10px;height:10px;background:#9ca3af;margin-right:4px;"></span>Median (-0.076)</span>
     </div>
     <svg viewBox="0 0 ${{W}} ${{H}}" style="width:100%;height:auto;">${{grid}}${{bars}}</svg>`;
+
+  document.getElementById('tblOutliers').innerHTML = '<thead><tr><th>Feature</th><th>1.5&times;IQR</th><th>Skew</th><th>Min / Med / Max</th></tr></thead><tbody>' +
+    D.outliers.map(o => `<tr><td><strong>${{escHtml(o.col)}}</strong></td><td>${{o.cnt}} (${{o.pct}}%)</td><td>${{o.skew>0?'+':''}}${{o.skew.toFixed(2)}}</td><td>${{o.min}} / ${{o.med.toLocaleString()}} / ${{o.max.toLocaleString()}}</td></tr>`).join('') + '</tbody>';
+}}
+
+/* Segment Explorer (Unified UX from template + verified D.records) */
+function computeDimGroup(groupFn, orderArr=null) {{
+  const map = new Map();
+  D.records.forEach(r => {{
+    const k = groupFn(r);
+    if (!map.has(k)) map.set(k, {{label:k, left:0, total:0}});
+    const o = map.get(k);
+    o.total++; o.left += r.y;
+  }});
+  let arr = Array.from(map.values()).map(o => ({{...o, rate: o.total ? (o.left/o.total*100) : 0}}));
+  if (orderArr) arr.sort((a,b) => orderArr.indexOf(a.label) - orderArr.indexOf(b.label));
+  else arr.sort((a,b) => b.rate - a.rate);
+  return arr;
+}}
+
+function renderSegmentExplorer() {{
+  const dim = document.getElementById('segDim').value;
+  const statFor = name => {{
+    const f = D.stat_cat.find(x => x.feature === name);
+    return f ? `χ² = ${{f.chi2.toFixed(2)}}, V = ${{f.cramers_v.toFixed(3)}}, p = ${{f.p_value.toExponential(2)}}` : '';
+  }};
+  const eduNames = ['1: Below Col.', '2: College', '3: Bachelor', '4: Master', '5: Doctor'];
+  const wlbNames = ['1: Bad', '2: Good', '3: Better', '4: Best'];
+  const cfgMap = {{
+    jobrole: {{
+      title: 'Attrition Rate by Job Role (%)',
+      stat: statFor('JobRole'),
+      insight: 'Sales Representatives (39.8%) and Laboratory Technicians (23.9%) experience up to 16× higher turnover than Research Directors (2.5%).',
+      rows: computeDimGroup(r => r.jr),
+    }},
+    department: {{
+      title: 'Attrition Rate by Department (%)',
+      stat: statFor('Department'),
+      insight: 'Sales leads attrition rate (20.6%), while R&D accounts for the highest departure volume (133 of 237 leavers, 56.1%).',
+      rows: computeDimGroup(r => r.d),
+    }},
+    tenure: {{
+      title: 'Attrition Rate by Tenure Band (%)',
+      stat: 'Mann-Whitney YearsAtCompany: r = -0.252, p = 2.92e-13',
+      insight: '34.9% of 0–1 yr hires depart — over double the 16.1% baseline. First-year onboarding and mentoring is the highest-leverage early window.',
+      rows: computeDimGroup(r => r.tb, ['0-1 yr','2-3 yrs','4-6 yrs','7-10 yrs','11+ yrs']),
+    }},
+    overtime: {{
+      title: 'Attrition Rate by OverTime Status (%)',
+      stat: statFor('OverTime'),
+      insight: 'OverTime is the #1 actionable risk multiplier: OverTime=Yes leaves at 30.5% vs 10.4% for OverTime=No (2.93× risk ratio).',
+      rows: computeDimGroup(r => r.ot === 'Yes' ? 'OverTime: Yes' : 'OverTime: No'),
+    }},
+    travel: {{
+      title: 'Attrition Rate by Business Travel (%)',
+      stat: statFor('BusinessTravel'),
+      insight: 'Frequent travelers depart at 24.9% — more than 3× Non-Travel (8.0%), pinpointing travel fatigue in field-facing teams.',
+      rows: computeDimGroup(r => r.bt),
+    }},
+    wlb: {{
+      title: 'Attrition Rate by Work-Life Balance (%)',
+      stat: statFor('WorkLifeBalance'),
+      insight: 'Employees reporting Bad WLB (1/4) depart at 31.3% compared to 14.2% at Better WLB (3/4); combining Bad WLB + OverTime surges to 45.5%.',
+      rows: computeDimGroup(r => wlbNames[r.wlb-1], wlbNames),
+    }},
+    stock: {{
+      title: 'Attrition Rate by Stock Option Level (%)',
+      stat: statFor('StockOptionLevel'),
+      insight: 'Zero-equity staff (Level 0) leave at 24.4% vs 7.6%–9.4% for Levels 1–2, proving equity grants act as a strong retention cushion.',
+      rows: computeDimGroup(r => 'Stock Level ' + r.stk, ['Stock Level 0','Stock Level 1','Stock Level 2','Stock Level 3']),
+    }},
+    education: {{
+      title: 'Attrition Rate by Education Level (%)',
+      stat: statFor('Education'),
+      insight: 'Attrition ranges from 10.4% (Doctor) to 18.2% (Below College), while leavers earn consistently lower income within every single Education tier.',
+      rows: computeDimGroup(r => eduNames[r.edu-1], eduNames),
+    }},
+  }};
+  const cfg = cfgMap[dim] || cfgMap.jobrole;
+  document.getElementById('segChartTitle').textContent = cfg.title;
+  document.getElementById('segStatBadge').textContent = cfg.stat;
+  document.getElementById('segInsightBox').innerHTML = '<strong>Key Finding:</strong> ' + escHtml(cfg.insight);
+
+  const maxRate = Math.max(...cfg.rows.map(r => r.rate), 25) * 1.1;
+  renderBars('barSegMain', cfg.rows.map(r => ({{
+    label: r.label, val: r.rate, text: `${{r.rate.toFixed(1)}}% (${{r.left}}/${{r.total}})`
+  }})), maxRate, v => v>=22?'#b24337':(v>=16?'#9b6422':'#276e61'));
+
+  document.getElementById('tblSegBreakdown').innerHTML = '<thead><tr><th>Segment</th><th style="text-align:right;">Left / Total</th><th style="text-align:right;">Rate</th></tr></thead><tbody>' +
+    cfg.rows.map(r => `<tr><td><strong>${{escHtml(r.label)}}</strong></td><td style="text-align:right;">${{r.left}} / ${{r.total}}</td><td style="text-align:right;font-weight:700;color:${{r.rate>=22?'var(--terracotta)':(r.rate>=16?'var(--amber-muted)':'var(--sage)')}};">${{r.rate.toFixed(1)}}%</td></tr>`).join('') + '</tbody>';
 }}
 
 function updateEDA() {{
@@ -1344,32 +1699,30 @@ function updateEDA() {{
   const rolesMap = new Map();
   rows.forEach(x => {{ if (!rolesMap.has(x.jr)) rolesMap.set(x.jr, {{n:0,l:0}}); const o=rolesMap.get(x.jr); o.n++; o.l+=x.y; }});
   const roleItems = Array.from(rolesMap.entries()).map(([k,v]) => ({{label:k, val:v.n?(v.l/v.n*100):0, text:`${{v.n?(v.l/v.n*100).toFixed(1):'0.0'}}% (${{v.l}}/${{v.n}})`}})).sort((a,b)=>b.val-a.val);
-  renderBars('barJobRoles', roleItems, 48, v => v>=22?'#a94438':(v>=15?'#9a6726':'#3b5978'));
+  renderBars('barJobRoles', roleItems, 48, v => v>=22?'#b24337':(v>=15?'#9b6422':'#335473'));
 
-  // Grouped Education Bars
   const eduLabels = ['Below Col.','College','Bachelor','Master','Doctor'], W=520, H=240, padL=52, padB=38, padT=18, padR=14, maxInc=12000, gW=(W-padL-padR)/5;
   let bars='', grid='';
   for (let e=1; e<=5; e++) {{
     const s = rows.filter(x=>x.edu===e&&x.y===0), l = rows.filter(x=>x.edu===e&&x.y===1);
     const mS = s.length?s.reduce((a,b)=>a+b.inc,0)/s.length:0, mL = l.length?l.reduce((a,b)=>a+b.inc,0)/l.length:0;
     const gx = padL+(e-1)*gW+10, bw=gW*0.34, hS=(mS/maxInc)*(H-padT-padB), hL=(mL/maxInc)*(H-padT-padB);
-    bars += `<rect x="${{gx}}" y="${{H-padB-hS}}" width="${{bw}}" height="${{hS}}" fill="#3b5978" rx="3" onmousemove="showTip(event,'${{eduLabels[e-1]}} Stay: <b>$${{Math.round(mS).toLocaleString()}}</b>')" onmouseout="hideTip()"/>`;
-    bars += `<rect x="${{gx+bw+4}}" y="${{H-padB-hL}}" width="${{bw}}" height="${{hL}}" fill="#a94438" rx="3" onmousemove="showTip(event,'${{eduLabels[e-1]}} Leave: <b>$${{Math.round(mL).toLocaleString()}}</b>')" onmouseout="hideTip()"/>`;
+    bars += `<rect x="${{gx}}" y="${{H-padB-hS}}" width="${{bw}}" height="${{hS}}" fill="#335473" rx="3" data-lbl="${{eduLabels[e-1]}} Stay" data-val="$${{Math.round(mS).toLocaleString()}}" onmousemove="showDataTip(event,this)" onmouseout="hideTip()"/>`;
+    bars += `<rect x="${{gx+bw+4}}" y="${{H-padB-hL}}" width="${{bw}}" height="${{hL}}" fill="#b24337" rx="3" data-lbl="${{eduLabels[e-1]}} Leave" data-val="$${{Math.round(mL).toLocaleString()}}" onmousemove="showDataTip(event,this)" onmouseout="hideTip()"/>`;
     bars += `<text x="${{gx+bw}}" y="${{H-padB+15}}" text-anchor="middle" font-size="10" font-weight="600" fill="var(--ink-soft)">${{eduLabels[e-1]}}</text>`;
   }}
   [0,3000,6000,9000,12000].forEach(v => {{
     const yy=H-padB-(v/maxInc)*(H-padT-padB);
     grid += `<line x1="${{padL}}" y1="${{yy}}" x2="${{W-padR}}" y2="${{yy}}" stroke="var(--border)" stroke-dasharray="3,3"/><text x="${{padL-6}}" y="${{yy+4}}" text-anchor="end" font-size="9.5" fill="var(--muted)">$${{v/1000}}k</text>`;
   }});
-  document.getElementById('svgGroupedEdu').innerHTML = `<div style="display:flex;gap:14px;font-size:0.76rem;font-weight:600;margin-bottom:4px;color:var(--ink-soft);"><span><span style="display:inline-block;width:10px;height:10px;background:#3b5978;margin-right:4px;"></span>Retained</span><span><span style="display:inline-block;width:10px;height:10px;background:#a94438;margin-right:4px;"></span>Attrited</span></div><svg viewBox="0 0 ${{W}} ${{H}}" style="width:100%;height:auto;">${{grid}}${{bars}}</svg>`;
+  document.getElementById('svgGroupedEdu').innerHTML = `<div style="display:flex;gap:14px;font-size:0.75rem;font-weight:600;margin-bottom:4px;color:var(--ink-soft);"><span><span style="display:inline-block;width:10px;height:10px;background:#335473;margin-right:4px;"></span>Retained</span><span><span style="display:inline-block;width:10px;height:10px;background:#b24337;margin-right:4px;"></span>Attrited</span></div><svg viewBox="0 0 ${{W}} ${{H}}" style="width:100%;height:auto;">${{grid}}${{bars}}</svg>`;
 
-  // Scatter
-  const sW=520, sH=270, sPL=50, sPB=34, sPT=14, sPR=14; let pts='', sGrid='';
+  const sW=520, sH=260, sPL=50, sPB=34, sPT=14, sPR=14; let pts='', sGrid='';
   rows.forEach((x, idx) => {{
     if (rows.length > 700 && x.y === 0 && idx % 2 === 1) return;
     const cx = sPL + ((x.age-18)/42)*(sW-sPL-sPR), cy = sH-sPB-(x.inc/20000)*(sH-sPT-sPB);
-    pts += `<circle cx="${{cx.toFixed(1)}}" cy="${{cy.toFixed(1)}}" r="${{x.y?3.6:2.6}}" fill="${{x.y?'#a94438':'#3b5978'}}" fill-opacity="${{x.y?0.85:0.32}}"
-      onmousemove="showTip(event,'<b>${{x.jr}}</b><br>Age: ${{x.age}} | Income: $${{x.inc.toLocaleString()}}<br>OverTime: ${{x.ot}} | ${{x.y?'Attrited':'Retained'}}')" onmouseout="hideTip()"/>`;
+    pts += `<circle cx="${{cx.toFixed(1)}}" cy="${{cy.toFixed(1)}}" r="${{x.y?3.5:2.5}}" fill="${{x.y?'#b24337':'#335473'}}" fill-opacity="${{x.y?0.85:0.32}}"
+      data-lbl="${{escHtml(x.jr)}} (${{x.age}}y, OT:${{x.ot}})" data-val="$${{x.inc.toLocaleString()}} (${{x.y?'Attrited':'Retained'}})" onmousemove="showDataTip(event,this)" onmouseout="hideTip()"/>`;
   }});
   [20,30,40,50,60].forEach(a => {{ const xx=sPL+((a-18)/42)*(sW-sPL-sPR); sGrid+=`<line x1="${{xx}}" y1="${{sPT}}" x2="${{xx}}" y2="${{sH-sPB}}" stroke="var(--border)" stroke-dasharray="2,3"/><text x="${{xx}}" y="${{sH-sPB+14}}" text-anchor="middle" font-size="9.5" fill="var(--muted)">${{a}}y</text>`; }});
   [0,5000,10000,15000,20000].forEach(inc => {{ const yy=sH-sPB-(inc/20000)*(sH-sPT-sPB); sGrid+=`<line x1="${{sPL}}" y1="${{yy}}" x2="${{sW-sPR}}" y2="${{yy}}" stroke="var(--border)" stroke-dasharray="2,3"/><text x="${{sPL-6}}" y="${{yy+4}}" text-anchor="end" font-size="9.5" fill="var(--muted)">$${{inc/1000}}k</text>`; }});
@@ -1383,7 +1736,7 @@ function renderEDAStatic() {{
   hm.forEach(([l,vals]) => {{
     htm += `<div style="font-weight:600;display:flex;align-items:center;color:var(--ink-soft);">${{l}}</div>`;
     vals.forEach(v => {{
-      const bg = v>=40?'#8c3329':(v>=28?'#a94438':(v>=18?'#9a6726':'#2f6f62'));
+      const bg = v>=40?'#8d2f25':(v>=28?'#b24337':(v>=18?'#9b6422':'#276e61'));
       htm += `<div class="hm-cell" style="background:${{bg}};">${{v.toFixed(1)}}%</div>`;
     }});
   }});
@@ -1395,17 +1748,17 @@ function renderEDAStatic() {{
     const ml=l.length?l.reduce((a,b)=>a+b.dist,0)/l.length:0, ms=s.length?s.reduce((a,b)=>a+b.dist,0)/s.length:0;
     return {{label:jr, val:ml, text:`L:${{ml.toFixed(1)}}m | S:${{ms.toFixed(1)}}m`}};
   }}).sort((a,b)=>b.val-a.val);
-  renderBars('barCommuteRole', cItems, 20, v=>v>=12?'#a94438':'#3b5978');
+  renderBars('barCommuteRole', cItems, 20, v=>v>=12?'#b24337':'#335473');
 
-  document.getElementById('tblStatCat').innerHTML = '<thead><tr><th>Feature</th><th>Chi&sup2;</th><th>Cram&eacute;r V</th><th>p-Value</th></tr></thead><tbody>'+D.stat_cat.map(r=>`<tr><td><strong>${{r.feature}}</strong></td><td>${{r.chi2.toFixed(1)}}</td><td>${{r.cramers_v.toFixed(4)}}</td><td>${{r.p_value.toExponential(2)}}</td></tr>`).join('')+'</tbody>';
-  document.getElementById('tblStatNum').innerHTML = '<thead><tr><th>Feature</th><th>Med Stay/Left</th><th>Rank-Bis r</th><th>p-Value</th></tr></thead><tbody>'+D.stat_num.map(r=>`<tr><td><strong>${{r.feature}}</strong></td><td>${{r.median_stay}} / ${{r.median_leave}}</td><td>${{r.rank_biserial_r.toFixed(4)}}</td><td>${{r.mann_whitney_p.toExponential(2)}}</td></tr>`).join('')+'</tbody>';
+  document.getElementById('tblStatCat').innerHTML = '<thead><tr><th>Feature</th><th>Chi&sup2;</th><th>Cram&eacute;r V</th><th>p-Value</th></tr></thead><tbody>'+D.stat_cat.slice(0,10).map(r=>`<tr><td><strong>${{escHtml(r.feature)}}</strong></td><td>${{r.chi2.toFixed(1)}}</td><td>${{r.cramers_v.toFixed(4)}}</td><td>${{r.p_value.toExponential(2)}}</td></tr>`).join('')+'</tbody>';
+  document.getElementById('tblStatNum').innerHTML = '<thead><tr><th>Feature</th><th>Med Stay/Left</th><th>Rank-Bis r</th><th>p-Value</th></tr></thead><tbody>'+D.stat_num.slice(0,10).map(r=>`<tr><td><strong>${{escHtml(r.feature)}}</strong></td><td>${{r.median_stay}} / ${{r.median_leave}}</td><td>${{r.rank_biserial_r.toFixed(4)}}</td><td>${{r.mann_whitney_p.toExponential(2)}}</td></tr>`).join('')+'</tbody>';
 }}
 
 function drawCurveSVG(elId, key, xLbl, diag=true) {{
-  const W=500, H=260, padL=44, padB=34, padT=14, padR=14;
+  const W=500, H=255, padL=44, padB=34, padT=14, padR=14;
   const palette = {{
-    [D.champion]: ['#a94438', 2.8], 'WeightedSoftVoting_Ensemble':['#2f6f62',2.1],
-    'CatBoost_Tuned':['#9a6726',1.8], 'XGBoost_Tuned':['#3b5978',1.6],
+    [D.champion]: ['#b24337', 2.8], 'WeightedSoftVoting_Ensemble':['#276e61',2.1], 'Stacking_MetaEnsemble':['#434854',1.8],
+    'CatBoost_Tuned':['#9b6422',1.8], 'XGBoost_Tuned':['#335473',1.6],
     'AdaBoost_Baseline':['#71717a',1.4], 'LogisticRegression_RawBaseline':['#a1a1aa',1.4]
   }};
   let grid='', paths='', leg='';
@@ -1419,57 +1772,110 @@ function drawCurveSVG(elId, key, xLbl, diag=true) {{
   Object.entries(D.curves).forEach(([name, obj]) => {{
     const [col, lw] = palette[name] || ['#71717a',1.5];
     const pts = obj[key].map(([xv,yv])=>`${{(padL+xv*(W-padL-padR)).toFixed(1)}},${{(H-padB-yv*(H-padT-padB)).toFixed(1)}}`).join(' ');
-    paths += `<polyline fill="none" stroke="${{col}}" stroke-width="${{lw}}" points="${{pts}}" onmousemove="showTip(event,'<b>${{name}}</b>')" onmouseout="hideTip()"/>`;
-    leg += `<span style="margin-right:10px;"><span style="display:inline-block;width:12px;height:3px;background:${{col}};vertical-align:middle;margin-right:4px;"></span>${{name.replace('_Ensemble','')}}</span>`;
+    paths += `<polyline fill="none" stroke="${{col}}" stroke-width="${{lw}}" points="${{pts}}" data-lbl="${{escHtml(name)}}" data-val="${{key.toUpperCase()}} Curve" onmousemove="showDataTip(event,this)" onmouseout="hideTip()"/>`;
+    leg += `<span style="margin-right:10px;"><span style="display:inline-block;width:12px;height:3px;background:${{col}};vertical-align:middle;margin-right:4px;"></span>${{escHtml(name.replace('_Ensemble',''))}}</span>`;
   }});
-  document.getElementById(elId).innerHTML = `<div style="font-size:0.73rem;font-weight:600;margin-bottom:4px;color:var(--ink-soft);">${{leg}}</div>
-    <svg viewBox="0 0 ${{W}} ${{H}}" style="width:100%;height:auto;">${{grid}}${{paths}}<text x="${{(W+padL)/2}}" y="${{H-4}}" text-anchor="middle" font-size="10" font-weight="600" fill="var(--muted)">${{xLbl}}</text></svg>`;
+  document.getElementById(elId).innerHTML = `<div style="font-size:0.72rem;font-weight:600;margin-bottom:4px;color:var(--ink-soft);">${{leg}}</div>
+    <svg viewBox="0 0 ${{W}} ${{H}}" style="width:100%;height:auto;">${{grid}}${{paths}}<text x="${{(W+padL)/2}}" y="${{H-4}}" text-anchor="middle" font-size="10" font-weight="600" fill="var(--muted)">${{escHtml(xLbl)}}</text></svg>`;
+}}
+
+function setCmMode(mode) {{
+  cmMode = mode === '50' ? '50' : 'opt';
+  document.getElementById('cmModeOptBtn').classList.toggle('active', cmMode === 'opt');
+  document.getElementById('cmMode50Btn').classList.toggle('active', cmMode === '50');
+  selectModel(selectedModelIdx);
+}}
+
+function selectModel(idx) {{
+  selectedModelIdx = Math.max(0, Math.min(D.models.length - 1, Number(idx) || 0));
+  const m = D.models[selectedModelIdx];
+  const cm = cmMode === 'opt' ? m.cm_opt : m.cm_50;
+  const prec = cmMode === 'opt' ? m.test_prec_f1_opt : m.prec_50;
+  const rec = cmMode === 'opt' ? m.test_rec_f1_opt : m.rec_50;
+  const f1 = cmMode === 'opt' ? m.test_f1_f1_opt : m.test_f1_0_50;
+  const tVal = cmMode === 'opt' ? m.oof_f1_opt_thresh : 0.50;
+
+  document.getElementById('selectedModelBadge').textContent = 'Selected: ' + m.model;
+  document.getElementById('cmThreshLbl').textContent = cmMode === 'opt' ? `OOF-Tuned Cutoff t* = ${{Number(tVal).toFixed(3)}}` : 'Default Cutoff t = 0.500';
+  document.getElementById('mCmTN').textContent = cm.tn;
+  document.getElementById('mCmFP').textContent = cm.fp;
+  document.getElementById('mCmFN').textContent = cm.fn;
+  document.getElementById('mCmTP').textContent = cm.tp;
+  document.getElementById('mCmPrec').textContent = (prec * 100).toFixed(1) + '%';
+  document.getElementById('mCmRec').textContent = (rec * 100).toFixed(1) + '%';
+  document.getElementById('mCmF1').textContent = f1.toFixed(3);
+  document.getElementById('mCmNote').textContent = m.note;
+
+  document.querySelectorAll('#tblModels tbody tr').forEach((tr, i) => tr.classList.toggle('selected-row', i === selectedModelIdx));
 }}
 
 function renderStage4And5() {{
+  // Top 6 Grouped Metric SVG Chart
+  const top6 = D.models.slice(0, 6);
+  const W=540, H=230, padL=40, padB=42, padT=16, padR=14, gW=(W-padL-padR)/top6.length;
+  let mBars='', mGrid='';
+  top6.forEach((m, i) => {{
+    const vals = [['ROC-AUC', m.test_roc_auc, '#1f2937'], ['PR-AUC', m.test_pr_auc, '#276e61'], ['F1@t*', m.test_f1_f1_opt, '#b24337']];
+    vals.forEach(([k, v, col], j) => {{
+      const bh = v*(H-padT-padB), bx = padL + i*gW + 8 + j*21;
+      mBars += `<rect x="${{bx}}" y="${{H-padB-bh}}" width="18" height="${{bh}}" fill="${{col}}" rx="3" data-lbl="${{escHtml(m.model)}} — ${{k}}" data-val="${{v.toFixed(4)}}" onmousemove="showDataTip(event,this)" onmouseout="hideTip()"/>`;
+    }});
+    const short = m.model.replace('_Ensemble','').replace('_Tuned','').replace('_RawBaseline','_Raw').replace('_Balanced','_Bal').replace('LogisticRegression','LogReg');
+    mBars += `<text x="${{padL+i*gW+38}}" y="${{H-padB+16}}" text-anchor="middle" font-size="9" font-weight="600" fill="var(--ink-soft)">${{escHtml(short)}}</text>`;
+  }});
+  [0,0.25,0.5,0.75,1].forEach(v => {{
+    const yy=H-padB-v*(H-padT-padB);
+    mGrid += `<line x1="${{padL}}" y1="${{yy}}" x2="${{W-padR}}" y2="${{yy}}" stroke="var(--border)" stroke-dasharray="3,3"/><text x="${{padL-6}}" y="${{yy+4}}" text-anchor="end" font-size="9.5" fill="var(--muted)">${{v.toFixed(2)}}</text>`;
+  }});
+  document.getElementById('svgModelCompare').innerHTML = `
+    <div style="display:flex;gap:12px;font-size:0.74rem;font-weight:600;margin-bottom:6px;color:var(--ink-soft);">
+      <span><span style="display:inline-block;width:10px;height:10px;background:#1f2937;margin-right:4px;"></span>Test ROC-AUC</span>
+      <span><span style="display:inline-block;width:10px;height:10px;background:#276e61;margin-right:4px;"></span>Test PR-AUC</span>
+      <span><span style="display:inline-block;width:10px;height:10px;background:#b24337;margin-right:4px;"></span>Test F1 (@t*)</span>
+    </div>
+    <svg viewBox="0 0 ${{W}} ${{H}}" style="width:100%;height:auto;">${{mGrid}}${{mBars}}</svg>`;
+
   drawCurveSVG('svgROC','roc','False Positive Rate',true);
   drawCurveSVG('svgPR','pr','Recall',false);
-  document.getElementById('tblModels').innerHTML = '<thead><tr><th>Model</th><th>CV AUC</th><th>CV PR</th><th>Test AUC</th><th>Test PR</th><th>Test Acc</th><th>Test F1</th></tr></thead><tbody>' +
-    D.models.map(m => `<tr class="${{m.model===D.champion?'champ-row':''}}"><td>${{m.model}}${{m.model===D.champion?' &#9733;':''}}</td><td>${{m.cv_roc_auc_mean.toFixed(4)}}</td><td>${{m.cv_pr_auc_mean.toFixed(4)}}</td><td>${{m.test_roc_auc.toFixed(4)}}</td><td>${{m.test_pr_auc.toFixed(4)}}</td><td>${{(m.test_acc_f1_opt*100).toFixed(1)}}%</td><td>${{m.test_f1_f1_opt.toFixed(4)}}</td></tr>`).join('')+'</tbody>';
+
+  document.getElementById('tblModels').innerHTML = '<thead><tr><th>Model (Click Row to Inspect CM)</th><th>CV AUC</th><th>Test AUC</th><th>Test PR</th><th>Acc@0.5</th><th>F1@t*</th></tr></thead><tbody>' +
+    D.models.map((m, idx) => `<tr class="model-row ${{idx===0?'selected-row':''}}" onclick="selectModel(${{idx}})"><td>${{escHtml(m.model)}}${{m.model===D.champion?' &#9733;':''}}</td><td>${{m.cv_roc_auc_mean.toFixed(4)}}</td><td>${{m.test_roc_auc.toFixed(4)}}</td><td>${{m.test_pr_auc.toFixed(4)}}</td><td>${{(m.test_acc_0_50*100).toFixed(1)}}%</td><td><strong>${{m.test_f1_f1_opt.toFixed(4)}}</strong></td></tr>`).join('')+'</tbody>';
+  selectModel(0);
 
   const ablItems = D.ablation.filter(x=>x.model_family==='LogisticRegression').map(x=>({{label:x.experiment, val:x.cv_roc_auc_mean, text:`AUC ${{x.cv_roc_auc_mean.toFixed(4)}} | PR ${{x.cv_pr_auc_mean.toFixed(4)}}`}}));
-  renderBars('svgAblation', ablItems, 0.90, v=>v>=0.85?'#2f6f62':'#3b5978');
+  renderBars('svgAblation', ablItems, 0.90, v=>v>=0.85?'#276e61':'#335473');
 
-  renderBars('barOdds', D.odds.slice(0,10).map(o=>({{label:o.encoded_feature, val:o.abs_log_odds, text:`OR=${{o.odds_ratio_per_sd.toFixed(2)}}x`}})), Math.max(...D.odds.map(o=>o.abs_log_odds))*1.1, (_,it)=>it.text.includes('0.')?'#2f6f62':'#a94438');
-  renderBars('barSHAP', D.shap.slice(0,10).map(s=>({{label:s.encoded_feature, val:s.mean_abs_shap, text:s.mean_abs_shap.toFixed(4)}})), Math.max(...D.shap.map(s=>s.mean_abs_shap))*1.1, ()=>'#3b5978');
+  renderBars('barOdds', D.odds.slice(0,10).map(o=>({{label:o.encoded_feature, val:o.abs_log_odds, text:`OR=${{o.odds_ratio_per_sd.toFixed(2)}}x`}})), Math.max(...D.odds.map(o=>o.abs_log_odds))*1.1, (_,it)=>it.text.includes('0.')?'#276e61':'#b24337');
+  renderBars('barSHAP', D.shap.slice(0,10).map(s=>({{label:s.encoded_feature, val:s.mean_abs_shap, text:s.mean_abs_shap.toFixed(4)}})), Math.max(...D.shap.map(s=>s.mean_abs_shap))*1.1, ()=>'#335473');
 
-  // Radar
   const cohorts=D.error_cohorts, dims=['overtime_pct','mean_income','mean_age','mean_tenure','mean_jobsat','mean_distance'], lbls=['OverTime%','Income','Age','Tenure','JobSat','Distance'];
   const mins=dims.map(d=>Math.min(...cohorts.map(c=>c[d]))), maxs=dims.map(d=>Math.max(...cohorts.map(c=>c[d])));
   const cx=160, cy=132, R=92; let web='', polys='', leg='';
   [0.25,0.5,0.75,1].forEach(s => {{ web+=`<polygon points="${{dims.map((_,i)=>{{const a=-Math.PI/2+i*(2*Math.PI/6);return `${{(cx+R*s*Math.cos(a)).toFixed(1)}},${{(cy+R*s*Math.sin(a)).toFixed(1)}}`;}}).join(' ')}}" fill="none" stroke="var(--border)"/>`; }});
   dims.forEach((_,i)=>{{const a=-Math.PI/2+i*(2*Math.PI/6); web+=`<line x1="${{cx}}" y1="${{cy}}" x2="${{cx+R*Math.cos(a)}}" y2="${{cy+R*Math.sin(a)}}" stroke="var(--border)"/><text x="${{cx+(R+18)*Math.cos(a)}}" y="${{cy+(R+16)*Math.sin(a)+4}}" text-anchor="middle" font-size="10" font-weight="600" fill="var(--ink-soft)">${{lbls[i]}}</text>`;}});
-  const rCols={{'TP (Caught Risk)':'#a94438','FN (Missed Leaver)':'#9a6726','FP (False Alarm)':'#71717a','TN (Retained)':'#2f6f62'}};
+  const rCols={{'TP (Caught Risk)':'#b24337','FN (Missed Leaver)':'#9b6422','FP (False Alarm)':'#71717a','TN (Retained)':'#276e61'}};
   cohorts.forEach(c=>{{
-    const col=rCols[c.Cohort]||'#3b5978';
+    const col=rCols[c.Cohort]||'#335473';
     const pts=dims.map((d,i)=>{{const nm=0.18+0.82*((c[d]-mins[i])/Math.max(maxs[i]-mins[i],1e-6)),a=-Math.PI/2+i*(2*Math.PI/6);return `${{(cx+R*nm*Math.cos(a)).toFixed(1)}},${{(cy+R*nm*Math.sin(a)).toFixed(1)}}`;}}).join(' ');
     polys+=`<polygon points="${{pts}}" fill="${{col}}" fill-opacity="0.14" stroke="${{col}}" stroke-width="2"/>`;
-    leg+=`<span style="margin-right:10px;"><span style="display:inline-block;width:10px;height:10px;background:${{col}};margin-right:4px;"></span>${{c.Cohort}}</span>`;
+    leg+=`<span style="margin-right:10px;"><span style="display:inline-block;width:10px;height:10px;background:${{col}};margin-right:4px;"></span>${{escHtml(c.Cohort)}}</span>`;
   }});
-  document.getElementById('svgRadar').innerHTML = `<div style="font-size:0.74rem;font-weight:600;margin-bottom:4px;color:var(--ink-soft);">${{leg}}</div><svg viewBox="0 0 320 265" style="width:100%;max-height:260px;">${{web}}${{polys}}</svg>`;
+  document.getElementById('svgRadar').innerHTML = `<div style="font-size:0.73rem;font-weight:600;margin-bottom:4px;color:var(--ink-soft);">${{leg}}</div><svg viewBox="0 0 320 265" style="width:100%;max-height:260px;">${{web}}${{polys}}</svg>`;
 
   const fItems = [
-    ['Gender (Champ)', D.fairness.gender_audit.champion_model_test],
-    ['Gender (Reweighed)', D.fairness.gender_audit.lr_after_kamiran_calders_reweighing],
-    ['Age (Champ)', D.fairness.age_group_audit.champion_model_test],
-    ['Age (XGB Plain)', D.fairness.age_group_audit.xgb_before_reweighing],
-    ['Age (XGB Reweighed)', D.fairness.age_group_audit.xgb_after_kamiran_calders_reweighing],
+    ['Gender — Champion Model', D.fairness.gender_audit.champion_model_test],
+    ['Gender — LR Baseline', D.fairness.gender_audit.lr_before_reweighing],
+    ['Gender — LR Reweighed (K-C)', D.fairness.gender_audit.lr_after_kamiran_calders_reweighing],
+    ['Age <30 — Champion Model', D.fairness.age_group_audit.champion_model_test],
+    ['Age <30 — XGB Baseline', D.fairness.age_group_audit.xgb_before_reweighing],
+    ['Age <30 — XGB Reweighed (K-C)', D.fairness.age_group_audit.xgb_after_kamiran_calders_reweighing],
   ];
-  renderBars('svgFairness', fItems.map(([l,m])=>({{label:l, val:m.disparate_impact_ratio, text:`DIR=${{m.disparate_impact_ratio.toFixed(3)}}`}})), 1.25, v=>v>=0.80?'#2f6f62':'#a94438');
-  document.getElementById('tblFairness').innerHTML = '<thead><tr><th>Audit Scenario</th><th>SPD</th><th>DIR (0.80-1.25)</th><th>Status</th></tr></thead><tbody>'+
-    fItems.map(([l,m])=>`<tr><td>${{l}}</td><td>${{m.statistical_parity_diff.toFixed(3)}}</td><td><strong>${{m.disparate_impact_ratio.toFixed(3)}}</strong></td><td><span class="pill ${{m.disparate_impact_ratio>=0.80?'pill-sage':'pill-terra'}}">${{m.disparate_impact_ratio>=0.80?'4/5ths Pass':'Flagged'}}</span></td></tr>`).join('')+'</tbody>';
+  renderBars('svgFairness', fItems.map(([l,m])=>({{label:l, val:m.disparate_impact_ratio, text:`DIR=${{m.disparate_impact_ratio.toFixed(3)}}`}})), 1.25, v=>v>=0.80?'#276e61':'#b24337');
+  document.getElementById('tblFairness').innerHTML = '<thead><tr><th>Audit Scenario</th><th style="text-align:right;">Priv Rate</th><th style="text-align:right;">Unpriv Rate</th><th style="text-align:right;">DIR (0.80-1.25)</th><th style="text-align:right;">SPD</th><th style="text-align:right;">EOD</th><th>Status</th></tr></thead><tbody>'+
+    fItems.map(([l,m])=>`<tr><td><strong>${{escHtml(l)}}</strong></td><td style="text-align:right;">${{(m.p_favorable_priv*100).toFixed(1)}}%</td><td style="text-align:right;">${{(m.p_favorable_unpriv*100).toFixed(1)}}%</td><td style="text-align:right;"><strong>${{m.disparate_impact_ratio.toFixed(3)}}</strong></td><td style="text-align:right;">${{m.statistical_parity_diff>=0?'+':''}}${{m.statistical_parity_diff.toFixed(3)}}</td><td style="text-align:right;">${{m.equal_opportunity_diff>=0?'+':''}}${{m.equal_opportunity_diff.toFixed(3)}}</td><td><span class="pill ${{m.disparate_impact_ratio>=0.80?'pill-sage':'pill-terra'}}">${{m.disparate_impact_ratio>=0.80?'4/5ths Pass':'Flagged'}}</span></td></tr>`).join('')+'</tbody>';
 }}
 
 /* Exact Sklearn Linear + GroupRelative Scoring Function */
-function numClamp(v, lo, hi, fallback) {{
-  const n = Number(v);
-  return Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : fallback;
-}}
 function scoreRecord(rawRec) {{
   const inf = D.inference, gb = inf.group_baselines;
   const rec = {{
@@ -1600,7 +2006,7 @@ function runLivePredictor() {{
 
   const res = scoreRecord(rec), prob = res.prob, pct = prob * 100;
   const tOpt = D.inference.threshold_f1_opt;
-  const col = prob>=0.60 ? '#a94438' : (prob>=tOpt ? '#9a6726' : (prob>=0.18 ? '#3b5978' : '#2f6f62'));
+  const col = prob>=0.60 ? '#b24337' : (prob>=tOpt ? '#9b6422' : (prob>=0.18 ? '#335473' : '#276e61'));
   const tier = prob>=0.60 ? 'HIGH RISK' : (prob>=tOpt ? 'ELEVATED RISK' : (prob>=0.18 ? 'MODERATE' : 'LOW RISK'));
 
   const r=76, cx=110, cy=96, circ=Math.PI*r, dash=circ*prob;
@@ -1614,7 +2020,7 @@ function runLivePredictor() {{
     </svg>`;
   res.contribs.sort((a,b)=>Math.abs(b.val)-Math.abs(a.val));
   const top8 = res.contribs.slice(0,8), maxAbs = Math.max(...top8.map(x=>Math.abs(x.val)), 0.1);
-  renderBars('liveWaterfall', top8.map(x=>({{label:x.name, val:Math.abs(x.val), text:`${{x.val>=0?'+':''}}${{x.val.toFixed(3)}}`}})), maxAbs*1.1, (_,it)=>it.text.startsWith('+')?'#a94438':'#2f6f62');
+  renderBars('liveWaterfall', top8.map(x=>({{label:x.name, val:Math.abs(x.val), text:`${{x.val>=0?'+':''}}${{x.val.toFixed(3)}}`}})), maxAbs*1.1, (_,it)=>it.text.startsWith('+')?'#b24337':'#276e61');
 }}
 
 let savedCohortSims = [];
@@ -1631,8 +2037,7 @@ function buildDefaultCohortSims() {{
 function resetCohortSims() {{ savedCohortSims = buildDefaultCohortSims(); renderCohortSims(); }}
 function loadCohortSim(idx) {{
   if (!Number.isInteger(idx) || idx < 0 || idx >= savedCohortSims.length) return;
-  const s = savedCohortSims[idx];
-  const r = s.rec;
+  const s = savedCohortSims[idx], r = s.rec;
   document.getElementById('pName').value = s.label || r.name || 'Loaded Scenario';
   document.getElementById('pRole').value = r.jr; document.getElementById('pDept').value = r.d;
   document.getElementById('pOT').value = r.ot; document.getElementById('pTravel').value = r.bt;
@@ -1658,35 +2063,28 @@ function removeCohortSim(idx) {{
 function renderCohortSims() {{
   document.getElementById('simCountTag').textContent = `${{savedCohortSims.length}} Saved Simulations`;
   if (!savedCohortSims.length) {{ document.getElementById('cohortSimChart').innerHTML=''; document.getElementById('cohortSimCards').innerHTML='<p style="color:var(--muted)">No saved simulations yet.</p>'; return; }}
-  const baseProb = savedCohortSims[0].prob;
-  const minProb = Math.min(...savedCohortSims.map(s=>s.prob));
-  renderBars('cohortSimChart', savedCohortSims.map(s => ({{
-    label: s.label, val: s.prob*100, text: `${{(s.prob*100).toFixed(1)}}%`
-  }})), 100, v => v>=60?'#a94438':(v>=D.inference.threshold_f1_opt*100?'#9a6726':'#2f6f62'));
-
+  const baseProb = savedCohortSims[0].prob, minProb = Math.min(...savedCohortSims.map(s=>s.prob));
+  renderBars('cohortSimChart', savedCohortSims.map(s => ({{label: s.label, val: s.prob*100, text: `${{(s.prob*100).toFixed(1)}}%`}})), 100, v => v>=60?'#b24337':(v>=D.inference.threshold_f1_opt*100?'#9b6422':'#276e61'));
   document.getElementById('cohortSimCards').innerHTML = savedCohortSims.map((s, i) => {{
-    const delta = (s.prob - baseProb) * 100;
-    const isBest = s.prob === minProb && savedCohortSims.length > 1;
+    const delta = (s.prob - baseProb) * 100, isBest = s.prob === minProb && savedCohortSims.length > 1;
     return `<div class="sim-card ${{isBest?'best':''}}">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;">
-        <strong style="font-size:0.86rem;">${{escHtml(s.label)}}</strong>
+        <strong style="font-size:0.85rem;">${{escHtml(s.label)}}</strong>
         <div style="display:flex;gap:4px;flex-shrink:0;">
-          <button class="btn" style="padding:1px 7px;font-size:0.72rem;" onclick="loadCohortSim(${{i}})" title="Load parameters into sliders">Load</button>
-          <button class="btn" style="padding:1px 7px;font-size:0.72rem;" onclick="removeCohortSim(${{i}})" title="Remove scenario">&times;</button>
+          <button class="btn" style="padding:1px 7px;font-size:0.71rem;" onclick="loadCohortSim(${{i}})">Load</button>
+          <button class="btn" style="padding:1px 7px;font-size:0.71rem;" onclick="removeCohortSim(${{i}})">&times;</button>
         </div>
       </div>
-      <div style="font-size:1.45rem;font-weight:700;margin:6px 0;color:${{s.prob>=0.6?'var(--terracotta)':(s.prob<D.inference.threshold_f1_opt?'var(--sage)':'var(--ink)')}};">
+      <div style="font-size:1.42rem;font-weight:700;margin:6px 0;color:${{s.prob>=0.6?'var(--terracotta)':(s.prob<D.inference.threshold_f1_opt?'var(--sage)':'var(--ink)')}};">
         ${{(s.prob*100).toFixed(1)}}%
-        ${{i>0 ? `<span style="font-size:0.78rem;color:${{delta<=0?'var(--sage)':'var(--terracotta)'}};">(${{delta>=0?'+':''}}${{delta.toFixed(1)}} pts)</span>` : '<span class="tag">Baseline</span>'}}
+        ${{i>0 ? `<span style="font-size:0.77rem;color:${{delta<=0?'var(--sage)':'var(--terracotta)'}};">(${{delta>=0?'+':''}}${{delta.toFixed(1)}} pts)</span>` : '<span class="tag">Baseline</span>'}}
       </div>
-      <div style="font-size:0.76rem;color:var(--muted);">
-        ${{escHtml(s.rec.jr)}} &bull; OT: ${{escHtml(s.rec.ot)}} &bull; Stock: ${{s.rec.stk}} &bull; $${{s.rec.inc.toLocaleString()}}/mo &bull; WLB ${{s.rec.wlb}}/4
-      </div>
+      <div style="font-size:0.75rem;color:var(--muted);">${{escHtml(s.rec.jr)}} &bull; OT: ${{escHtml(s.rec.ot)}} &bull; Stock: ${{s.rec.stk}} &bull; $${{s.rec.inc.toLocaleString()}}/mo</div>
     </div>`;
   }}).join('');
 }}
 
-/* SIM B: Batch 1,470-Employee Policy Simulator */
+/* SIM B: Org-Wide 1,470-Staff ML Policy Simulator */
 let savedPolicies = [];
 function applyPolicyPreset(key) {{
   const p = {{
@@ -1708,8 +2106,7 @@ function evaluatePolicyParams(otPct, incPct, stkPct, wlbPct, trvPct) {{
   const deptStats = {{'Sales':{{n:0,b:0,a:0}}, 'Research & Development':{{n:0,b:0,a:0}}, 'Human Resources':{{n:0,b:0,a:0}}}};
   let otCount=0, stkCount=0, trvCount=0;
   D.records.forEach((r, idx) => {{
-    const baseP = scoreRecord(r).prob;
-    const mod = {{...r}};
+    const baseP = scoreRecord(r).prob, mod = {{...r}};
     if (mod.ot==='Yes') {{ otCount++; if ((otCount % 100) < otPct) mod.ot = 'No'; }}
     if (mod.inc < 4500 && incPct > 0) mod.inc = Math.round(mod.inc * (1 + incPct/100));
     if (mod.stk === 0) {{ stkCount++; if ((stkCount % 100) < stkPct) mod.stk = 1; }}
@@ -1722,11 +2119,7 @@ function evaluatePolicyParams(otPct, incPct, stkPct, wlbPct, trvPct) {{
     deptStats[r.d].n++; deptStats[r.d].b += baseP; deptStats[r.d].a += newP;
   }});
   const n = D.records.length;
-  return {{
-    baseMean: baseSum/n, newMean: newSum/n, baseFlag, newFlag,
-    estRetained: Math.max(0, (baseSum - newSum)),
-    deptStats
-  }};
+  return {{ baseMean: baseSum/n, newMean: newSum/n, baseFlag, newFlag, estRetained: Math.max(0, (baseSum - newSum)), deptStats }};
 }}
 
 function runPolicySim() {{
@@ -1736,7 +2129,6 @@ function runPolicySim() {{
   document.getElementById('polOTLbl').textContent = otPct+'%'; document.getElementById('polIncLbl').textContent = incPct+'%';
   document.getElementById('polStkLbl').textContent = stkPct+'%'; document.getElementById('polWlbLbl').textContent = wlbPct+'%';
   document.getElementById('polTrvLbl').textContent = trvPct+'%';
-
   const res = evaluatePolicyParams(otPct, incPct, stkPct, wlbPct, trvPct);
   document.getElementById('polBaseRisk').textContent = (res.baseMean*100).toFixed(2)+'%';
   document.getElementById('polBaseHigh').textContent = `${{res.baseFlag}} elevated-risk staff`;
@@ -1744,12 +2136,8 @@ function runPolicySim() {{
   const relRed = res.baseMean > 0 ? ((res.baseMean - res.newMean)/res.baseMean)*100 : 0;
   document.getElementById('polDeltaRisk').textContent = `-${{relRed.toFixed(1)}}% relative risk (${{res.newFlag}} flagged)`;
   const grossSaved = res.estRetained * 15000;
-  document.getElementById('polSummaryBox').innerHTML = `Simulating across all <strong>1,470 employees</strong> reduces expected departures by ~<strong>${{res.estRetained.toFixed(1)}} employees</strong>, avoiding ~<strong>$${{Math.round(grossSaved).toLocaleString()}}</strong> in turnover replacement costs (at $15k/hire).`;
-
-  const deptItems = Object.entries(res.deptStats).map(([d,v]) => ({{
-    label: d, val: (v.a/v.n)*100, text: `${{((v.b/v.n)*100).toFixed(1)}}% → ${{((v.a/v.n)*100).toFixed(1)}}%`
-  }}));
-  renderBars('svgPolicyDeptCompare', deptItems, 25, ()=>'#2f6f62');
+  document.getElementById('polSummaryBox').innerHTML = `Simulating across all <strong>1,470 employees</strong> reduces expected departures by ~<strong>${{res.estRetained.toFixed(1)}} employees</strong>, avoiding ~<strong>$${{Math.round(grossSaved).toLocaleString()}}</strong> in turnover costs (at $15k/hire).`;
+  renderBars('svgPolicyDeptCompare', Object.entries(res.deptStats).map(([d,v]) => ({{label: d, val: (v.a/v.n)*100, text: `${{((v.b/v.n)*100).toFixed(1)}}% → ${{((v.a/v.n)*100).toFixed(1)}}%`}})), 25, ()=>'#276e61');
 }}
 
 function savePolicySnapshot() {{
@@ -1767,7 +2155,29 @@ function renderPolicyTable() {{
     savedPolicies.map(p => `<tr><td><strong>${{escHtml(p.name)}}</strong></td><td>${{p.ot}}% / +${{p.inc}}% / ${{p.stk}}% / ${{p.wlb}}% / ${{p.trv}}%</td><td>${{(p.newMean*100).toFixed(2)}}%</td><td><strong>${{p.retained.toFixed(1)}}</strong></td><td>$${{Math.round(p.savings).toLocaleString()}}</td></tr>`).join('') + '</tbody>';
 }}
 
-/* SIM C: Threshold & Operating Point Comparison */
+/* SIM C (in pane simD): Organizational Cohort-Gap Overlap Model */
+function updateGapSim() {{
+  const ot = numClamp(document.getElementById('gapOT').value, 0, 100, 0);
+  const ob = numClamp(document.getElementById('gapOb').value, 0, 100, 0);
+  const tr = numClamp(document.getElementById('gapTr').value, 0, 100, 0);
+  const wlb = numClamp(document.getElementById('gapWlb').value, 0, 100, 0);
+  document.getElementById('gapOTVal').textContent = ot + '%';
+  document.getElementById('gapObVal').textContent = ob + '%';
+  document.getElementById('gapTrVal').textContent = tr + '%';
+  document.getElementById('gapWlbVal').textContent = wlb + '%';
+  const rawSaved = (ot/100)*83.6 + (ob/100)*35.4 + (tr/100)*27.6 + (wlb/100)*13.6;
+  const discountedSaved = Math.min(140, Math.round(rawSaved * 0.70));
+  const newLeft = 237 - discountedSaved, newRate = (newLeft / 1470) * 100;
+  document.getElementById('gapSaved').textContent = String(discountedSaved);
+  document.getElementById('gapNewRate').textContent = newRate.toFixed(2) + '%';
+  document.getElementById('gapNewCount').textContent = `${{newLeft}} departures / 1,470`;
+}}
+function resetGapSim() {{
+  ['gapOT','gapOb','gapTr','gapWlb'].forEach(id => document.getElementById(id).value = 0);
+  updateGapSim();
+}}
+
+/* SIM D (in pane simC): Decision Threshold & ROI */
 let savedThresholds = [
   {{name:'Conservative (Default 0.50)', t:0.50}},
   {{name:'Balanced OOF F1-Optimal', t:D.inference.threshold_f1_opt}},
@@ -1775,21 +2185,17 @@ let savedThresholds = [
 ];
 function setThresh(v) {{ document.getElementById('tSlider').value = numClamp(v, 0.05, 0.95, D.inference.threshold_f1_opt); updateROI(); }}
 function readROIConfig() {{
-  const repRaw = parseFloat(document.getElementById('cRep').value);
-  const intRaw = parseFloat(document.getElementById('cInt').value);
-  const succRaw = parseFloat(document.getElementById('cSucc').value);
   return {{
-    rep: numClamp(repRaw, 0, 1000000, 15000),
-    intc: numClamp(intRaw, 0, 100000, 1500),
-    succ: numClamp(succRaw, 0, 100, 35) / 100.0,
+    rep: numClamp(parseFloat(document.getElementById('cRep').value), 0, 1000000, 15000),
+    intc: numClamp(parseFloat(document.getElementById('cInt').value), 0, 100000, 1500),
+    succ: numClamp(parseFloat(document.getElementById('cSucc').value), 0, 100, 35) / 100.0,
   }};
 }}
 function computeThreshRow(t, rep, intc, succ) {{
   let tp=0,fp=0,tn=0,fn=0;
   D.test_stream.forEach(x=>{{ const pr=x.p>=t?1:0; if(x.y&&pr)tp++; else if(!x.y&&pr)fp++; else if(!x.y&&!pr)tn++; else fn++; }});
   const tot=tp+fp+tn+fn, acc=tot?(tp+tn)/tot:0, prec=(tp+fp)?tp/(tp+fp):0, rec=(tp+fn)?tp/(tp+fn):0, f1=(prec+rec)?2*prec*rec/(prec+rec):0;
-  const net = tp*succ*rep - (tp+fp)*intc;
-  return {{tp,fp,tn,fn,acc,prec,rec,f1,net}};
+  return {{tp,fp,tn,fn,acc,prec,rec,f1, net: tp*succ*rep - (tp+fp)*intc}};
 }}
 function updateROI() {{
   const t = numClamp(document.getElementById('tSlider').value, 0.05, 0.95, D.inference.threshold_f1_opt);
@@ -1818,18 +2224,18 @@ function renderThreshTable() {{
     }}).join('') + '</tbody>';
 }}
 
-/* Guided Sequential Tour */
+/* Guided Tour */
 const TOUR_STEPS = [
-  {{ stage:0, el:'tourEthics', title:'01 · Synthetic Benchmark & Ethical Boundary', body:'Welcome! This portal guides judges sequentially through our 7-stage Datathon 2026 pipeline. First, note the synthetic IBM benchmark origin and our aggregate-only ethical rule.' }},
-  {{ stage:0, el:'tourPipelineSvg', title:'01 · Multi-Folder Reconciliation Flow', body:'We loaded both workspace archives, verified SHA-256 identity, removed <strong>1,470 cross-archive duplicate rows</strong>, and locked a stratified 80/20 split before any feature fitting.' }},
-  {{ stage:1, el:'tourImputeChart', title:'02 · Predictive Missing-Value Imputation', body:'Even with 0 NaNs in the raw data, we proved <strong>BayesianRidge MICE</strong> recovers MonthlyIncome at R&sup2;=0.888 (vs -0.116 for Median) inside our sklearn pipeline.' }},
-  {{ stage:2, el:'tourFilters', title:'03 · Interactive Workforce Slice Explorer', body:'Filter the 1,470 canonical employees dynamically by Department, Job Role, OverTime, Tenure Band, or Out-of-Sample Model Risk Tier.' }},
-  {{ stage:2, el:'tourScatter', title:'03 · Age vs Monthly Income Scatter & Heatmap', body:'Hover any employee dot to inspect the &lt;35 yrs &amp; &lt;$5k attrition cluster, alongside our OverTime &times; Work-Life Balance burnout matrix (up to 45.5% attrition).' }},
-  {{ stage:3, el:'tourCurves', title:'04 · 15-Model Zero-Leakage Evaluation', body:'On the 294 held-out test records, ElasticNet Logistic Regression achieved <strong>{champ_cv_auc:.4f} CV AUC</strong> and <strong>{champ_test_auc:.4f} Test AUC</strong> ({pr_lift}&times; Precision-Recall lift).' }},
-  {{ stage:4, el:'tourRadar', title:'05 · 6-Axis Error Cohort Radar & Fairness Audit', body:'Compare caught leavers vs missed senior leavers (FN) and satisfied false alarms (FP), and see how Kamiran-Calders Reweighing fixes Age &lt;30 disparity ({age_dir_plain:.3f} &rarr; {age_dir_rw:.3f}).' }},
-  {{ stage:5, el:'tourSimTabs', title:'06 · Multi-Simulation Mode (3 Interactive Labs)', body:'Use Simulation Mode to (A) save &amp; compare multiple What-If cohort runs, (B) simulate org-wide policies across all 1,470 employees live, and (C) compare decision thresholds.' }},
-  {{ stage:5, el:'tourPredictor', title:'06 · Side-by-Side Scenario Comparison', body:'Adjust role, overtime, income, or stock options and click <strong>+ Save Simulation to Compare</strong> to benchmark multiple scenarios side-by-side.' }},
-  {{ stage:6, el:'tourPlaybook', title:'07 · Retention Playbook & Safeguards', body:'Conclude with our 4 data-backed organization-level interventions and mandatory prohibition against individual punitive profiling.' }},
+  {{ stage:0, el:'tourExecKPIs', title:'01 · Executive KPI Strip & Scope', body:'Welcome! The persistent KPI strip keeps core benchmarks visible at every stage: 1,470 canonical employees, 16.12% attrition, 2.9× OverTime risk multiplier, and our Champion <strong>{champ_test_auc:.4f} Test ROC-AUC</strong>.' }},
+  {{ stage:0, el:'tourPipelineSvg', title:'01 · Multi-Archive Reconciliation Flow', body:'Both workspace CSVs were SHA-256 verified, 1,470 duplicates removed, and a stratified 80/20 split locked before any preprocessing.' }},
+  {{ stage:1, el:'tourImputeChart', title:'02 · Predictive Imputation & IQR Outlier Policy', body:'BayesianRidge MICE achieves R&sup2;={imp_best_r2:.3f} on MonthlyIncome (vs -0.116 Median), and senior IQR outliers (up to $19,999) are preserved via log1p and scaling.' }},
+  {{ stage:2, el:'tourSegmentExplorer', title:'03 · Organizational Segment Explorer', body:'Switch between 8 workplace dimensions (Job Role, Department, Tenure Band, OverTime, Travel, WLB, Equity, Education) with live Chi-Square stats and insights.' }},
+  {{ stage:2, el:'tourScatter', title:'03 · Cross-Filter Slice Lab', body:'Combine multiple dropdown filters to explore the &lt;35 yrs &amp; &lt;$5k attrition cluster and OverTime &times; WLB burnout matrix.' }},
+  {{ stage:3, el:'tourModelMatrix', title:'04 · Interactive 15-Model Confusion Matrix', body:'Click any row in our 15-model leaderboard and toggle between OOF F1-optimal and 0.50 cutoffs to inspect exact Holdout Confusion Matrices.' }},
+  {{ stage:4, el:'tourFairness', title:'05 · AIF360 Fairness & Error Radar', body:'Inspect Gender parity (1.005) and see how Kamiran-Calders Reweighing repairs Age &lt;30 disparity ({age_dir_plain:.3f} &rarr; {age_dir_rw:.3f}).' }},
+  {{ stage:5, el:'tourSimTabs', title:'06 · Unified 4-Lab Simulation Studio', body:'Run Cohort What-If Comparisons (A), Full 1,470-Employee Sklearn Policies (B), the Cohort-Gap 0.70 Overlap Estimator (C), and Decision Threshold ROI (D).' }},
+  {{ stage:5, el:'tourPredictor', title:'06 · Save, Load & Compare Scenarios', body:'Adjust role, overtime, income, or stock options and click <strong>+ Save Scenario to Compare</strong> — use Load anytime to inspect saved runs.' }},
+  {{ stage:6, el:'tourPlaybook', title:'07 · Retention Playbook & Ethical Safeguards', body:'Review our 4 data-backed workplace pillars and strict prohibition against individual employment decisions.' }},
 ];
 let tourIdx = 0, prevHl = null;
 function startTour() {{ tourIdx=0; document.getElementById('tourBackdrop').style.display='block'; document.getElementById('tourCard').style.display='block'; renderTourStep(); }}
@@ -1853,6 +2259,7 @@ document.addEventListener('keydown', e => {{ if (e.key === 'Escape') endTour(); 
 
 initControls();
 renderStages1And2();
+renderSegmentExplorer();
 updateEDA();
 renderEDAStatic();
 renderStage4And5();
@@ -1866,6 +2273,7 @@ savedPolicies = [
 ];
 renderPolicyTable();
 runPolicySim();
+updateGapSim();
 updateROI();
 </script>
 </body>
@@ -1882,4 +2290,4 @@ updateROI();
 
 if __name__ == "__main__":
     p = build_dashboard()
-    print("Sequential Neutral Portal generated successfully:", p)
+    print("Unified Sequential Neutral Portal generated successfully:", p)
