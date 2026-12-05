@@ -1,0 +1,600 @@
+{
+  "metadata": {
+    "title": "IBM HR Analytics Employee Attrition & Performance",
+    "nature": "Fictional / Synthetic benchmark dataset created by IBM data scientists (NOT real IBM employee records)",
+    "sources": [
+      "https://www.kaggle.com/datasets/pavansubhasht/ibm-hr-analytics-attrition-dataset",
+      "https://github.com/IBM/employee-attrition-aif360"
+    ],
+    "licenses": [
+      "Open Database License (ODbL v1.0)",
+      "Database Contents License (DbCL v1.0)",
+      "Apache License 2.0 (AIF360 code pattern)"
+    ],
+    "time_period": "Static cross-sectional synthetic benchmark snapshot (no calendar timestamp column)",
+    "record_count": 1470,
+    "raw_feature_count": 35
+  },
+  "reconciliation": {
+    "archive_source": "c:\\Users\\suraj\\Desktop\\Datathon\\archive\\WA_Fn-UseC_-HR-Employee-Attrition.csv",
+    "archive_shape": [
+      1470,
+      35
+    ],
+    "archive_sha256": "a5c31e38bd7fafc9bc333884eb181b06b41b8e5e488e8f7ccb27199fb3be7659",
+    "aif360_source": "c:\\Users\\suraj\\Desktop\\Datathon\\employee-attrition-aif360-master\\data\\emp_attrition.csv",
+    "aif360_shape": [
+      1470,
+      35
+    ],
+    "aif360_sha256": "a5c31e38bd7fafc9bc333884eb181b06b41b8e5e488e8f7ccb27199fb3be7659",
+    "exact_sha256_match": true,
+    "exact_dataframe_match": true,
+    "columns_identical": true,
+    "combined_rows_before_dedup": 2940,
+    "canonical_rows_after_dedup": 1470,
+    "duplicate_rows_prevented": 1470
+  },
+  "quality_audit": {
+    "row_count": 1470,
+    "column_count": 35,
+    "total_cells": 51450,
+    "total_missing_values": 0,
+    "missing_per_column": {
+      "Age": 0,
+      "Attrition": 0,
+      "BusinessTravel": 0,
+      "DailyRate": 0,
+      "Department": 0,
+      "DistanceFromHome": 0,
+      "Education": 0,
+      "EducationField": 0,
+      "EmployeeCount": 0,
+      "EmployeeNumber": 0,
+      "EnvironmentSatisfaction": 0,
+      "Gender": 0,
+      "HourlyRate": 0,
+      "JobInvolvement": 0,
+      "JobLevel": 0,
+      "JobRole": 0,
+      "JobSatisfaction": 0,
+      "MaritalStatus": 0,
+      "MonthlyIncome": 0,
+      "MonthlyRate": 0,
+      "NumCompaniesWorked": 0,
+      "Over18": 0,
+      "OverTime": 0,
+      "PercentSalaryHike": 0,
+      "PerformanceRating": 0,
+      "RelationshipSatisfaction": 0,
+      "StandardHours": 0,
+      "StockOptionLevel": 0,
+      "TotalWorkingYears": 0,
+      "TrainingTimesLastYear": 0,
+      "WorkLifeBalance": 0,
+      "YearsAtCompany": 0,
+      "YearsInCurrentRole": 0,
+      "YearsSinceLastPromotion": 0,
+      "YearsWithCurrManager": 0
+    },
+    "exact_duplicate_rows": 0,
+    "feature_space_duplicates_excl_id": 0,
+    "duplicate_employee_numbers": 0,
+    "constant_columns": {
+      "EmployeeCount": "1",
+      "Over18": "Y",
+      "StandardHours": "80"
+    },
+    "domain_consistency_checks": {
+      "TotalWorkingYears_lt_YearsAtCompany": 0,
+      "YearsAtCompany_lt_YearsInCurrentRole": 0,
+      "YearsAtCompany_lt_YearsSinceLastPromotion": 0,
+      "YearsAtCompany_lt_YearsWithCurrManager": 0,
+      "Age_minus_TotalWorkingYears_lt_14": 0,
+      "PerformanceRating_unique_values": [
+        3,
+        4
+      ],
+      "EmployeeNumber_min_max": [
+        1,
+        2068
+      ],
+      "NumCompaniesWorked_zero_count": 197
+    },
+    "target_counts": {
+      "No": 1233,
+      "Yes": 237
+    },
+    "target_proportions": {
+      "No": 0.8388,
+      "Yes": 0.1612
+    },
+    "imbalance_ratio_neg_to_pos": 5.2025,
+    "numeric_profile": {
+      "Age": {
+        "dtype": "int64",
+        "nunique": 43,
+        "min": 18.0,
+        "q25": 30.0,
+        "median": 36.0,
+        "mean": 36.9238,
+        "std": 9.1354,
+        "q75": 43.0,
+        "max": 60.0,
+        "skewness": 0.4133,
+        "iqr_outlier_count": 0
+      },
+      "DailyRate": {
+        "dtype": "int64",
+        "nunique": 886,
+        "min": 102.0,
+        "q25": 465.0,
+        "median": 802.0,
+        "mean": 802.4857,
+        "std": 403.5091,
+        "q75": 1157.0,
+        "max": 1499.0,
+        "skewness": -0.0035,
+        "iqr_outlier_count": 0
+      },
+      "DistanceFromHome": {
+        "dtype": "int64",
+        "nunique": 29,
+        "min": 1.0,
+        "q25": 2.0,
+        "median": 7.0,
+        "mean": 9.1925,
+        "std": 8.1069,
+        "q75": 14.0,
+        "max": 29.0,
+        "skewness": 0.9581,
+        "iqr_outlier_count": 0
+      },
+      "Education": {
+        "dtype": "int64",
+        "nunique": 5,
+        "min": 1.0,
+        "q25": 2.0,
+        "median": 3.0,
+        "mean": 2.9129,
+        "std": 1.0242,
+        "q75": 4.0,
+        "max": 5.0,
+        "skewness": -0.2897,
+        "iqr_outlier_count": 0
+      },
+      "EmployeeCount": {
+        "dtype": "int64",
+        "nunique": 1,
+        "min": 1.0,
+        "q25": 1.0,
+        "median": 1.0,
+        "mean": 1.0,
+        "std": 0.0,
+        "q75": 1.0,
+        "max": 1.0,
+        "skewness": 0.0,
+        "iqr_outlier_count": 0
+      },
+      "EmployeeNumber": {
+        "dtype": "int64",
+        "nunique": 1470,
+        "min": 1.0,
+        "q25": 491.25,
+        "median": 1020.5,
+        "mean": 1024.8653,
+        "std": 602.0243,
+        "q75": 1555.75,
+        "max": 2068.0,
+        "skewness": 0.0166,
+        "iqr_outlier_count": 0
+      },
+      "EnvironmentSatisfaction": {
+        "dtype": "int64",
+        "nunique": 4,
+        "min": 1.0,
+        "q25": 2.0,
+        "median": 3.0,
+        "mean": 2.7218,
+        "std": 1.0931,
+        "q75": 4.0,
+        "max": 4.0,
+        "skewness": -0.3217,
+        "iqr_outlier_count": 0
+      },
+      "HourlyRate": {
+        "dtype": "int64",
+        "nunique": 71,
+        "min": 30.0,
+        "q25": 48.0,
+        "median": 66.0,
+        "mean": 65.8912,
+        "std": 20.3294,
+        "q75": 83.75,
+        "max": 100.0,
+        "skewness": -0.0323,
+        "iqr_outlier_count": 0
+      },
+      "JobInvolvement": {
+        "dtype": "int64",
+        "nunique": 4,
+        "min": 1.0,
+        "q25": 2.0,
+        "median": 3.0,
+        "mean": 2.7299,
+        "std": 0.7116,
+        "q75": 3.0,
+        "max": 4.0,
+        "skewness": -0.4984,
+        "iqr_outlier_count": 0
+      },
+      "JobLevel": {
+        "dtype": "int64",
+        "nunique": 5,
+        "min": 1.0,
+        "q25": 1.0,
+        "median": 2.0,
+        "mean": 2.0639,
+        "std": 1.1069,
+        "q75": 3.0,
+        "max": 5.0,
+        "skewness": 1.0254,
+        "iqr_outlier_count": 0
+      },
+      "JobSatisfaction": {
+        "dtype": "int64",
+        "nunique": 4,
+        "min": 1.0,
+        "q25": 2.0,
+        "median": 3.0,
+        "mean": 2.7286,
+        "std": 1.1028,
+        "q75": 4.0,
+        "max": 4.0,
+        "skewness": -0.3297,
+        "iqr_outlier_count": 0
+      },
+      "MonthlyIncome": {
+        "dtype": "int64",
+        "nunique": 1349,
+        "min": 1009.0,
+        "q25": 2911.0,
+        "median": 4919.0,
+        "mean": 6502.9313,
+        "std": 4707.9568,
+        "q75": 8379.0,
+        "max": 19999.0,
+        "skewness": 1.3698,
+        "iqr_outlier_count": 114
+      },
+      "MonthlyRate": {
+        "dtype": "int64",
+        "nunique": 1427,
+        "min": 2094.0,
+        "q25": 8047.0,
+        "median": 14235.5,
+        "mean": 14313.1034,
+        "std": 7117.786,
+        "q75": 20461.5,
+        "max": 26999.0,
+        "skewness": 0.0186,
+        "iqr_outlier_count": 0
+      },
+      "NumCompaniesWorked": {
+        "dtype": "int64",
+        "nunique": 10,
+        "min": 0.0,
+        "q25": 1.0,
+        "median": 2.0,
+        "mean": 2.6932,
+        "std": 2.498,
+        "q75": 4.0,
+        "max": 9.0,
+        "skewness": 1.0265,
+        "iqr_outlier_count": 52
+      },
+      "PercentSalaryHike": {
+        "dtype": "int64",
+        "nunique": 15,
+        "min": 11.0,
+        "q25": 12.0,
+        "median": 14.0,
+        "mean": 15.2095,
+        "std": 3.6599,
+        "q75": 18.0,
+        "max": 25.0,
+        "skewness": 0.8211,
+        "iqr_outlier_count": 0
+      },
+      "PerformanceRating": {
+        "dtype": "int64",
+        "nunique": 2,
+        "min": 3.0,
+        "q25": 3.0,
+        "median": 3.0,
+        "mean": 3.1537,
+        "std": 0.3608,
+        "q75": 3.0,
+        "max": 4.0,
+        "skewness": 1.9219,
+        "iqr_outlier_count": 0
+      },
+      "RelationshipSatisfaction": {
+        "dtype": "int64",
+        "nunique": 4,
+        "min": 1.0,
+        "q25": 2.0,
+        "median": 3.0,
+        "mean": 2.7122,
+        "std": 1.0812,
+        "q75": 4.0,
+        "max": 4.0,
+        "skewness": -0.3028,
+        "iqr_outlier_count": 0
+      },
+      "StandardHours": {
+        "dtype": "int64",
+        "nunique": 1,
+        "min": 80.0,
+        "q25": 80.0,
+        "median": 80.0,
+        "mean": 80.0,
+        "std": 0.0,
+        "q75": 80.0,
+        "max": 80.0,
+        "skewness": 0.0,
+        "iqr_outlier_count": 0
+      },
+      "StockOptionLevel": {
+        "dtype": "int64",
+        "nunique": 4,
+        "min": 0.0,
+        "q25": 0.0,
+        "median": 1.0,
+        "mean": 0.7939,
+        "std": 0.8521,
+        "q75": 1.0,
+        "max": 3.0,
+        "skewness": 0.969,
+        "iqr_outlier_count": 85
+      },
+      "TotalWorkingYears": {
+        "dtype": "int64",
+        "nunique": 40,
+        "min": 0.0,
+        "q25": 6.0,
+        "median": 10.0,
+        "mean": 11.2796,
+        "std": 7.7808,
+        "q75": 15.0,
+        "max": 40.0,
+        "skewness": 1.1172,
+        "iqr_outlier_count": 63
+      },
+      "TrainingTimesLastYear": {
+        "dtype": "int64",
+        "nunique": 7,
+        "min": 0.0,
+        "q25": 2.0,
+        "median": 3.0,
+        "mean": 2.7993,
+        "std": 1.2893,
+        "q75": 3.0,
+        "max": 6.0,
+        "skewness": 0.5531,
+        "iqr_outlier_count": 238
+      },
+      "WorkLifeBalance": {
+        "dtype": "int64",
+        "nunique": 4,
+        "min": 1.0,
+        "q25": 2.0,
+        "median": 3.0,
+        "mean": 2.7612,
+        "std": 0.7065,
+        "q75": 3.0,
+        "max": 4.0,
+        "skewness": -0.5525,
+        "iqr_outlier_count": 0
+      },
+      "YearsAtCompany": {
+        "dtype": "int64",
+        "nunique": 37,
+        "min": 0.0,
+        "q25": 3.0,
+        "median": 5.0,
+        "mean": 7.0082,
+        "std": 6.1265,
+        "q75": 9.0,
+        "max": 40.0,
+        "skewness": 1.7645,
+        "iqr_outlier_count": 104
+      },
+      "YearsInCurrentRole": {
+        "dtype": "int64",
+        "nunique": 19,
+        "min": 0.0,
+        "q25": 2.0,
+        "median": 3.0,
+        "mean": 4.2293,
+        "std": 3.6231,
+        "q75": 7.0,
+        "max": 18.0,
+        "skewness": 0.9174,
+        "iqr_outlier_count": 21
+      },
+      "YearsSinceLastPromotion": {
+        "dtype": "int64",
+        "nunique": 16,
+        "min": 0.0,
+        "q25": 0.0,
+        "median": 1.0,
+        "mean": 2.1878,
+        "std": 3.2224,
+        "q75": 3.0,
+        "max": 15.0,
+        "skewness": 1.9843,
+        "iqr_outlier_count": 107
+      },
+      "YearsWithCurrManager": {
+        "dtype": "int64",
+        "nunique": 18,
+        "min": 0.0,
+        "q25": 2.0,
+        "median": 3.0,
+        "mean": 4.1231,
+        "std": 3.5681,
+        "q75": 7.0,
+        "max": 17.0,
+        "skewness": 0.8335,
+        "iqr_outlier_count": 14
+      }
+    }
+  },
+  "cleaning_log": {
+    "whitespace_stripped_columns": [],
+    "ordinal_range_violations": {},
+    "dropped_constant_columns": [
+      "EmployeeCount",
+      "Over18",
+      "StandardHours"
+    ],
+    "dropped_identifier_columns": [
+      "EmployeeNumber"
+    ],
+    "ml_ready_shape": [
+      1470,
+      31
+    ],
+    "ml_feature_columns": [
+      "Age",
+      "BusinessTravel",
+      "DailyRate",
+      "Department",
+      "DistanceFromHome",
+      "Education",
+      "EducationField",
+      "EnvironmentSatisfaction",
+      "Gender",
+      "HourlyRate",
+      "JobInvolvement",
+      "JobLevel",
+      "JobRole",
+      "JobSatisfaction",
+      "MaritalStatus",
+      "MonthlyIncome",
+      "MonthlyRate",
+      "NumCompaniesWorked",
+      "OverTime",
+      "PercentSalaryHike",
+      "PerformanceRating",
+      "RelationshipSatisfaction",
+      "StockOptionLevel",
+      "TotalWorkingYears",
+      "TrainingTimesLastYear",
+      "WorkLifeBalance",
+      "YearsAtCompany",
+      "YearsInCurrentRole",
+      "YearsSinceLastPromotion",
+      "YearsWithCurrManager"
+    ],
+    "caution_columns_notes": {
+      "EmployeeCount": "Constant=1 across all 1,470 rows -> zero variance, dropped.",
+      "Over18": "Constant='Y' across all 1,470 rows -> zero variance, dropped.",
+      "StandardHours": "Constant=80 across all 1,470 rows -> zero variance, dropped.",
+      "EmployeeNumber": "Arbitrary ID (1..2068 with gaps) -> non-generalizable identifier, dropped from ML.",
+      "PerformanceRating": "Only values 3 (Excellent) and 4 (Outstanding) appear; ratings 1 & 2 absent.",
+      "DailyRate_HourlyRate_MonthlyRate": "Synthetic billing/rate attributes weakly correlated with MonthlyIncome; checked carefully during feature importance.",
+      "Gender_Age_MaritalStatus": "Protected demographic attributes; audited for algorithmic fairness and never used for punitive profiling."
+    }
+  },
+  "predictive_imputation_benchmark": {
+    "mask_fraction": 0.12,
+    "training_rows_evaluated": 1176,
+    "benchmark_results": [
+      {
+        "imputer": "IterativeImputer_BayesianRidge_MICE",
+        "mean_r2_across_fields": 0.7305,
+        "per_field": {
+          "MonthlyIncome": {
+            "rmse": 1399.89,
+            "mae": 1056.63,
+            "r2": 0.8878
+          },
+          "TotalWorkingYears": {
+            "rmse": 3.39,
+            "mae": 2.63,
+            "r2": 0.8163
+          },
+          "YearsAtCompany": {
+            "rmse": 3.13,
+            "mae": 1.92,
+            "r2": 0.7893
+          },
+          "Age": {
+            "rmse": 6.71,
+            "mae": 5.33,
+            "r2": 0.4285
+          }
+        }
+      },
+      {
+        "imputer": "KNNImputer_k5_Distance",
+        "mean_r2_across_fields": 0.6488,
+        "per_field": {
+          "MonthlyIncome": {
+            "rmse": 1961.9,
+            "mae": 1459.79,
+            "r2": 0.7796
+          },
+          "TotalWorkingYears": {
+            "rmse": 3.39,
+            "mae": 2.55,
+            "r2": 0.817
+          },
+          "YearsAtCompany": {
+            "rmse": 3.21,
+            "mae": 1.99,
+            "r2": 0.7781
+          },
+          "Age": {
+            "rmse": 7.84,
+            "mae": 6.17,
+            "r2": 0.2206
+          }
+        }
+      },
+      {
+        "imputer": "SimpleImputer_Median",
+        "mean_r2_across_fields": -0.0757,
+        "per_field": {
+          "MonthlyIncome": {
+            "rmse": 4415.01,
+            "mae": 3070.82,
+            "r2": -0.1163
+          },
+          "TotalWorkingYears": {
+            "rmse": 8.0,
+            "mae": 5.79,
+            "r2": -0.0203
+          },
+          "YearsAtCompany": {
+            "rmse": 7.32,
+            "mae": 4.77,
+            "r2": -0.151
+          },
+          "Age": {
+            "rmse": 8.95,
+            "mae": 6.97,
+            "r2": -0.0154
+          }
+        }
+      }
+    ],
+    "best_imputer": "IterativeImputer_BayesianRidge_MICE"
+  },
+  "saved_files": {
+    "cleaned_eda_csv": "c:\\Users\\suraj\\Desktop\\Datathon\\data\\cleaned_hr_attrition.csv",
+    "ml_ready_csv": "c:\\Users\\suraj\\Desktop\\Datathon\\data\\ml_ready_hr_attrition.csv"
+  }
+}

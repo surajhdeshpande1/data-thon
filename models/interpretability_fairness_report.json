@@ -1,0 +1,371 @@
+{
+  "shap_model_used": "CatBoost_Tuned",
+  "top_15_shap": [
+    {
+      "encoded_feature": "OverTime_Yes",
+      "mean_abs_shap": 0.1557991141962505,
+      "mean_signed_shap": -0.0096532116721722
+    },
+    {
+      "encoded_feature": "AvgTenurePerCompany",
+      "mean_abs_shap": 0.14985677662840013,
+      "mean_signed_shap": 0.009900822832845758
+    },
+    {
+      "encoded_feature": "Age",
+      "mean_abs_shap": 0.14629359437805067,
+      "mean_signed_shap": 0.005592353179823726
+    },
+    {
+      "encoded_feature": "LowRatingCount",
+      "mean_abs_shap": 0.13035468534869252,
+      "mean_signed_shap": -0.01725597398704697
+    },
+    {
+      "encoded_feature": "EngagementComposite",
+      "mean_abs_shap": 0.11596938274346086,
+      "mean_signed_shap": 0.00828832477888736
+    },
+    {
+      "encoded_feature": "PriorJobHoppingRate",
+      "mean_abs_shap": 0.11363552411602959,
+      "mean_signed_shap": 0.004257788674343975
+    },
+    {
+      "encoded_feature": "StockOptionLevel",
+      "mean_abs_shap": 0.11138286475184259,
+      "mean_signed_shap": 0.00047814884435050473
+    },
+    {
+      "encoded_feature": "SatisfactionMin",
+      "mean_abs_shap": 0.10890733742943663,
+      "mean_signed_shap": -0.004943421872636197
+    },
+    {
+      "encoded_feature": "NoStockFlag",
+      "mean_abs_shap": 0.10448067794265498,
+      "mean_signed_shap": 0.0008775906826935499
+    },
+    {
+      "encoded_feature": "OverTime_x_LowWLB",
+      "mean_abs_shap": 0.10197066141665069,
+      "mean_signed_shap": -0.008166538325310637
+    },
+    {
+      "encoded_feature": "OverallSatisfactionMean",
+      "mean_abs_shap": 0.08537670296713554,
+      "mean_signed_shap": 0.0021688086636441044
+    },
+    {
+      "encoded_feature": "BusinessTravel",
+      "mean_abs_shap": 0.08445488088295215,
+      "mean_signed_shap": -0.0020100979300174244
+    },
+    {
+      "encoded_feature": "LogMonthlyIncome",
+      "mean_abs_shap": 0.08147977577569453,
+      "mean_signed_shap": 0.012851059357933957
+    },
+    {
+      "encoded_feature": "Department_Research & Development",
+      "mean_abs_shap": 0.08000360646587994,
+      "mean_signed_shap": -0.0028106967722864975
+    },
+    {
+      "encoded_feature": "BusinessTravelOrdinal",
+      "mean_abs_shap": 0.0748111322760242,
+      "mean_signed_shap": -0.002459947073178286
+    }
+  ],
+  "top_15_permutation": [
+    {
+      "raw_feature": "OverTime",
+      "roc_auc_drop_mean": 0.09894909122232758,
+      "roc_auc_drop_std": 0.010883895056213356
+    },
+    {
+      "raw_feature": "YearsSinceLastPromotion",
+      "roc_auc_drop_mean": 0.03309070548712216,
+      "roc_auc_drop_std": 0.00746736855015912
+    },
+    {
+      "raw_feature": "StockOptionLevel",
+      "roc_auc_drop_mean": 0.032759066241709094,
+      "roc_auc_drop_std": 0.00872603947785054
+    },
+    {
+      "raw_feature": "NumCompaniesWorked",
+      "roc_auc_drop_mean": 0.03141528124730822,
+      "roc_auc_drop_std": 0.01066016265170258
+    },
+    {
+      "raw_feature": "YearsInCurrentRole",
+      "roc_auc_drop_mean": 0.030971659919028414,
+      "roc_auc_drop_std": 0.020481717610136636
+    },
+    {
+      "raw_feature": "JobSatisfaction",
+      "roc_auc_drop_mean": 0.02507967955896298,
+      "roc_auc_drop_std": 0.0063204314245200255
+    },
+    {
+      "raw_feature": "BusinessTravel",
+      "roc_auc_drop_mean": 0.024816952364544807,
+      "roc_auc_drop_std": 0.008061343205319113
+    },
+    {
+      "raw_feature": "YearsWithCurrManager",
+      "roc_auc_drop_mean": 0.022977862003617983,
+      "roc_auc_drop_std": 0.017070102278702825
+    },
+    {
+      "raw_feature": "EnvironmentSatisfaction",
+      "roc_auc_drop_mean": 0.01886036695667161,
+      "roc_auc_drop_std": 0.007582648832705709
+    },
+    {
+      "raw_feature": "DistanceFromHome",
+      "roc_auc_drop_mean": 0.013739340167111818,
+      "roc_auc_drop_std": 0.0075025226328642985
+    },
+    {
+      "raw_feature": "YearsAtCompany",
+      "roc_auc_drop_mean": 0.01364889310018097,
+      "roc_auc_drop_std": 0.013022471108364722
+    },
+    {
+      "raw_feature": "TotalWorkingYears",
+      "roc_auc_drop_mean": 0.01253768627788791,
+      "roc_auc_drop_std": 0.01914578897054803
+    },
+    {
+      "raw_feature": "JobInvolvement",
+      "roc_auc_drop_mean": 0.01239124816952374,
+      "roc_auc_drop_std": 0.008531488427155903
+    },
+    {
+      "raw_feature": "TrainingTimesLastYear",
+      "roc_auc_drop_mean": 0.011392023430097403,
+      "roc_auc_drop_std": 0.0022615458148409467
+    },
+    {
+      "raw_feature": "EducationField",
+      "roc_auc_drop_mean": 0.00782151778792321,
+      "roc_auc_drop_std": 0.0016231403091413752
+    }
+  ],
+  "top_15_logistic_odds": [
+    {
+      "encoded_feature": "Department_Research & Development",
+      "std_log_odds": -0.7866643626170015,
+      "odds_ratio_per_sd": 0.45536118460402764,
+      "abs_log_odds": 0.7866643626170015
+    },
+    {
+      "encoded_feature": "JobRole_Laboratory Technician",
+      "std_log_odds": 0.6492031389180827,
+      "odds_ratio_per_sd": 1.9140150170872419,
+      "abs_log_odds": 0.6492031389180827
+    },
+    {
+      "encoded_feature": "NoStockFlag",
+      "std_log_odds": 0.45430124123057725,
+      "odds_ratio_per_sd": 1.5750724027650718,
+      "abs_log_odds": 0.45430124123057725
+    },
+    {
+      "encoded_feature": "LogMonthlyIncome",
+      "std_log_odds": -0.41896295968591024,
+      "odds_ratio_per_sd": 0.6577285572889735,
+      "abs_log_odds": 0.41896295968591024
+    },
+    {
+      "encoded_feature": "AvgTenurePerCompany",
+      "std_log_odds": -0.392436139192422,
+      "odds_ratio_per_sd": 0.6754094771700434,
+      "abs_log_odds": 0.392436139192422
+    },
+    {
+      "encoded_feature": "OverTimeFlag",
+      "std_log_odds": 0.37970373544935787,
+      "odds_ratio_per_sd": 1.4618514305154093,
+      "abs_log_odds": 0.37970373544935787
+    },
+    {
+      "encoded_feature": "EducationField_Technical Degree",
+      "std_log_odds": 0.3609978646954524,
+      "odds_ratio_per_sd": 1.4347603972248841,
+      "abs_log_odds": 0.3609978646954524
+    },
+    {
+      "encoded_feature": "LowRatingCount",
+      "std_log_odds": 0.3318522670624048,
+      "odds_ratio_per_sd": 1.3935469605185178,
+      "abs_log_odds": 0.3318522670624048
+    },
+    {
+      "encoded_feature": "YearsSinceLastPromotion",
+      "std_log_odds": 0.33058086339226733,
+      "odds_ratio_per_sd": 1.3917763256327662,
+      "abs_log_odds": 0.33058086339226733
+    },
+    {
+      "encoded_feature": "JobRole_Research Scientist",
+      "std_log_odds": -0.3215570582258007,
+      "odds_ratio_per_sd": 0.7250192605345402,
+      "abs_log_odds": 0.3215570582258007
+    },
+    {
+      "encoded_feature": "HighJobHopperFlag",
+      "std_log_odds": 0.2997234457480867,
+      "odds_ratio_per_sd": 1.3494855499986493,
+      "abs_log_odds": 0.2997234457480867
+    },
+    {
+      "encoded_feature": "DistanceFromHome",
+      "std_log_odds": 0.2711947838560977,
+      "odds_ratio_per_sd": 1.3115305104761976,
+      "abs_log_odds": 0.2711947838560977
+    },
+    {
+      "encoded_feature": "LogTotalWorkingYears",
+      "std_log_odds": -0.2563503285304271,
+      "odds_ratio_per_sd": 0.773870812273685,
+      "abs_log_odds": 0.2563503285304271
+    },
+    {
+      "encoded_feature": "BusinessTravel",
+      "std_log_odds": 0.2333998795680764,
+      "odds_ratio_per_sd": 1.2628863808311321,
+      "abs_log_odds": 0.2333998795680764
+    },
+    {
+      "encoded_feature": "BusinessTravelOrdinal",
+      "std_log_odds": 0.2333998795680764,
+      "odds_ratio_per_sd": 1.2628863808311321,
+      "abs_log_odds": 0.2333998795680764
+    }
+  ],
+  "error_cohort_analysis": [
+    {
+      "Cohort": "FN (Missed Leaver)",
+      "count": 19,
+      "mean_prob": 0.12,
+      "overtime_pct": 36.84,
+      "mean_income": 5883.89,
+      "mean_age": 40.68,
+      "mean_tenure": 10.58,
+      "mean_total_years": 13.95,
+      "mean_jobsat": 2.63,
+      "mean_distance": 7.37
+    },
+    {
+      "Cohort": "FP (False Alarm)",
+      "count": 27,
+      "mean_prob": 0.44,
+      "overtime_pct": 48.15,
+      "mean_income": 3617.67,
+      "mean_age": 30.11,
+      "mean_tenure": 2.22,
+      "mean_total_years": 5.48,
+      "mean_jobsat": 3.0,
+      "mean_distance": 7.19
+    },
+    {
+      "Cohort": "TN (Retained)",
+      "count": 220,
+      "mean_prob": 0.06,
+      "overtime_pct": 15.0,
+      "mean_income": 7052.98,
+      "mean_age": 37.65,
+      "mean_tenure": 7.57,
+      "mean_total_years": 12.02,
+      "mean_jobsat": 2.79,
+      "mean_distance": 8.54
+    },
+    {
+      "Cohort": "TP (Caught Risk)",
+      "count": 28,
+      "mean_prob": 0.62,
+      "overtime_pct": 82.14,
+      "mean_income": 3657.5,
+      "mean_age": 32.07,
+      "mean_tenure": 3.0,
+      "mean_total_years": 5.64,
+      "mean_jobsat": 2.43,
+      "mean_distance": 10.54
+    }
+  ],
+  "base_dataset_parity": {
+    "female_stay_rate": 0.8496,
+    "male_stay_rate": 0.831,
+    "young_under30_stay_rate": 0.7132,
+    "age_30plus_stay_rate": 0.8736
+  },
+  "fairness_and_reweighing_audit": {
+    "gender_audit": {
+      "champion_model_test": {
+        "p_favorable_unpriv": 0.8146,
+        "p_favorable_priv": 0.8103,
+        "statistical_parity_diff": 0.0043,
+        "disparate_impact_ratio": 1.0053,
+        "equal_opportunity_diff": 0.0348,
+        "average_odds_diff": -0.0078
+      },
+      "lr_before_reweighing": {
+        "p_favorable_unpriv": 0.8427,
+        "p_favorable_priv": 0.8707,
+        "statistical_parity_diff": -0.028,
+        "disparate_impact_ratio": 0.9678,
+        "equal_opportunity_diff": 0.012,
+        "average_odds_diff": -0.0656,
+        "test_roc_auc": 0.834,
+        "test_f1": 0.5556
+      },
+      "lr_after_kamiran_calders_reweighing": {
+        "p_favorable_unpriv": 0.8483,
+        "p_favorable_priv": 0.8707,
+        "statistical_parity_diff": -0.0224,
+        "disparate_impact_ratio": 0.9743,
+        "equal_opportunity_diff": 0.0188,
+        "average_odds_diff": -0.0622,
+        "test_roc_auc": 0.8316,
+        "test_f1": 0.5618
+      }
+    },
+    "age_group_audit": {
+      "champion_model_test": {
+        "p_favorable_unpriv": 0.6176,
+        "p_favorable_priv": 0.8717,
+        "statistical_parity_diff": -0.254,
+        "disparate_impact_ratio": 0.7086,
+        "equal_opportunity_diff": -0.2082,
+        "average_odds_diff": -0.1904
+      },
+      "xgb_before_reweighing": {
+        "p_favorable_unpriv": 0.6618,
+        "p_favorable_priv": 0.9425,
+        "statistical_parity_diff": -0.2807,
+        "disparate_impact_ratio": 0.7022,
+        "equal_opportunity_diff": -0.2294,
+        "average_odds_diff": -0.2755,
+        "test_roc_auc": 0.7958,
+        "test_f1": 0.4337
+      },
+      "xgb_after_kamiran_calders_reweighing": {
+        "p_favorable_unpriv": 0.8529,
+        "p_favorable_priv": 0.9115,
+        "statistical_parity_diff": -0.0586,
+        "disparate_impact_ratio": 0.9358,
+        "equal_opportunity_diff": -0.018,
+        "average_odds_diff": -0.0149,
+        "test_roc_auc": 0.8035,
+        "test_f1": 0.4935
+      }
+    }
+  },
+  "figures": [
+    "c:\\Users\\suraj\\Desktop\\Datathon\\figures\\fig12_shap_and_permutation_importance.png",
+    "c:\\Users\\suraj\\Desktop\\Datathon\\figures\\fig13_fairness_audit_and_error_analysis.png"
+  ]
+}

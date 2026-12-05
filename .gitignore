@@ -1,0 +1,16 @@
+# Python & Tool Caches
+__pycache__/
+*.py[cod]
+*$py.class
+.mpl_cache/
+.jupyter_cache/
+.ipynb_checkpoints/
+catboost_info/
+
+# Office temporary lock files
+~$*.docx
+~$*.pptx
+
+# OS files
+.DS_Store
+Thumbs.db

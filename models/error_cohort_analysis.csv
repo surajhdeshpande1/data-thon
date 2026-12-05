@@ -1,0 +1,5 @@
+Cohort,count,mean_prob,overtime_pct,mean_income,mean_age,mean_tenure,mean_total_years,mean_jobsat,mean_distance
+FN (Missed Leaver),19,0.12,36.84,5883.89,40.68,10.58,13.95,2.63,7.37
+FP (False Alarm),27,0.44,48.15,3617.67,30.11,2.22,5.48,3.0,7.19
+TN (Retained),220,0.06,15.0,7052.98,37.65,7.57,12.02,2.79,8.54
+TP (Caught Risk),28,0.62,82.14,3657.5,32.07,3.0,5.64,2.43,10.54

@@ -1,0 +1,682 @@
+{
+  "categorical_chi2_tests": [
+    {
+      "feature": "OverTime",
+      "chi2": 87.5643,
+      "dof": 1,
+      "p_value": 8.15842372153832e-21,
+      "significant_0_05": true,
+      "cramers_v": 0.2427,
+      "group_breakdown": {
+        "No": {
+          "n": 1054,
+          "left": 110,
+          "rate_pct": 10.44
+        },
+        "Yes": {
+          "n": 416,
+          "left": 127,
+          "rate_pct": 30.53
+        }
+      }
+    },
+    {
+      "feature": "JobRole",
+      "chi2": 86.1903,
+      "dof": 8,
+      "p_value": 2.752481638050657e-15,
+      "significant_0_05": true,
+      "cramers_v": 0.2307,
+      "group_breakdown": {
+        "Healthcare Representative": {
+          "n": 131,
+          "left": 9,
+          "rate_pct": 6.87
+        },
+        "Human Resources": {
+          "n": 52,
+          "left": 12,
+          "rate_pct": 23.08
+        },
+        "Laboratory Technician": {
+          "n": 259,
+          "left": 62,
+          "rate_pct": 23.94
+        },
+        "Manager": {
+          "n": 102,
+          "left": 5,
+          "rate_pct": 4.9
+        },
+        "Manufacturing Director": {
+          "n": 145,
+          "left": 10,
+          "rate_pct": 6.9
+        },
+        "Research Director": {
+          "n": 80,
+          "left": 2,
+          "rate_pct": 2.5
+        },
+        "Research Scientist": {
+          "n": 292,
+          "left": 47,
+          "rate_pct": 16.1
+        },
+        "Sales Executive": {
+          "n": 326,
+          "left": 57,
+          "rate_pct": 17.48
+        },
+        "Sales Representative": {
+          "n": 83,
+          "left": 33,
+          "rate_pct": 39.76
+        }
+      }
+    },
+    {
+      "feature": "JobLevel",
+      "chi2": 72.529,
+      "dof": 4,
+      "p_value": 6.634684715458957e-15,
+      "significant_0_05": true,
+      "cramers_v": 0.216,
+      "group_breakdown": {
+        "1.0": {
+          "n": 543,
+          "left": 143,
+          "rate_pct": 26.34
+        },
+        "2.0": {
+          "n": 534,
+          "left": 52,
+          "rate_pct": 9.74
+        },
+        "3.0": {
+          "n": 218,
+          "left": 32,
+          "rate_pct": 14.68
+        },
+        "4.0": {
+          "n": 106,
+          "left": 5,
+          "rate_pct": 4.72
+        },
+        "5.0": {
+          "n": 69,
+          "left": 5,
+          "rate_pct": 7.25
+        }
+      }
+    },
+    {
+      "feature": "StockOptionLevel",
+      "chi2": 60.5983,
+      "dof": 3,
+      "p_value": 4.379390336108354e-13,
+      "significant_0_05": true,
+      "cramers_v": 0.198,
+      "group_breakdown": {
+        "0.0": {
+          "n": 631,
+          "left": 154,
+          "rate_pct": 24.41
+        },
+        "1.0": {
+          "n": 596,
+          "left": 56,
+          "rate_pct": 9.4
+        },
+        "2.0": {
+          "n": 158,
+          "left": 12,
+          "rate_pct": 7.59
+        },
+        "3.0": {
+          "n": 85,
+          "left": 15,
+          "rate_pct": 17.65
+        }
+      }
+    },
+    {
+      "feature": "MaritalStatus",
+      "chi2": 46.1637,
+      "dof": 2,
+      "p_value": 9.45551106034083e-11,
+      "significant_0_05": true,
+      "cramers_v": 0.1734,
+      "group_breakdown": {
+        "Divorced": {
+          "n": 327,
+          "left": 33,
+          "rate_pct": 10.09
+        },
+        "Married": {
+          "n": 673,
+          "left": 84,
+          "rate_pct": 12.48
+        },
+        "Single": {
+          "n": 470,
+          "left": 120,
+          "rate_pct": 25.53
+        }
+      }
+    },
+    {
+      "feature": "JobInvolvement",
+      "chi2": 28.492,
+      "dof": 3,
+      "p_value": 2.8631806367134195e-06,
+      "significant_0_05": true,
+      "cramers_v": 0.1317,
+      "group_breakdown": {
+        "1 (Low)": {
+          "n": 83,
+          "left": 28,
+          "rate_pct": 33.73
+        },
+        "2 (Medium)": {
+          "n": 375,
+          "left": 71,
+          "rate_pct": 18.93
+        },
+        "3 (High)": {
+          "n": 868,
+          "left": 125,
+          "rate_pct": 14.4
+        },
+        "4 (Very High)": {
+          "n": 144,
+          "left": 13,
+          "rate_pct": 9.03
+        }
+      }
+    },
+    {
+      "feature": "BusinessTravel",
+      "chi2": 24.1824,
+      "dof": 2,
+      "p_value": 5.608614476449931e-06,
+      "significant_0_05": true,
+      "cramers_v": 0.1229,
+      "group_breakdown": {
+        "Non-Travel": {
+          "n": 150,
+          "left": 12,
+          "rate_pct": 8.0
+        },
+        "Travel_Frequently": {
+          "n": 277,
+          "left": 69,
+          "rate_pct": 24.91
+        },
+        "Travel_Rarely": {
+          "n": 1043,
+          "left": 156,
+          "rate_pct": 14.96
+        }
+      }
+    },
+    {
+      "feature": "EnvironmentSatisfaction",
+      "chi2": 22.5039,
+      "dof": 3,
+      "p_value": 5.1234689062894205e-05,
+      "significant_0_05": true,
+      "cramers_v": 0.1152,
+      "group_breakdown": {
+        "1 (Low)": {
+          "n": 284,
+          "left": 72,
+          "rate_pct": 25.35
+        },
+        "2 (Medium)": {
+          "n": 287,
+          "left": 43,
+          "rate_pct": 14.98
+        },
+        "3 (High)": {
+          "n": 453,
+          "left": 62,
+          "rate_pct": 13.69
+        },
+        "4 (Very High)": {
+          "n": 446,
+          "left": 60,
+          "rate_pct": 13.45
+        }
+      }
+    },
+    {
+      "feature": "JobSatisfaction",
+      "chi2": 17.5051,
+      "dof": 3,
+      "p_value": 0.0005563004510387556,
+      "significant_0_05": true,
+      "cramers_v": 0.0994,
+      "group_breakdown": {
+        "1 (Low)": {
+          "n": 289,
+          "left": 66,
+          "rate_pct": 22.84
+        },
+        "2 (Medium)": {
+          "n": 280,
+          "left": 46,
+          "rate_pct": 16.43
+        },
+        "3 (High)": {
+          "n": 442,
+          "left": 73,
+          "rate_pct": 16.52
+        },
+        "4 (Very High)": {
+          "n": 459,
+          "left": 52,
+          "rate_pct": 11.33
+        }
+      }
+    },
+    {
+      "feature": "WorkLifeBalance",
+      "chi2": 16.3251,
+      "dof": 3,
+      "p_value": 0.0009725698845348824,
+      "significant_0_05": true,
+      "cramers_v": 0.0952,
+      "group_breakdown": {
+        "1 (Bad)": {
+          "n": 80,
+          "left": 25,
+          "rate_pct": 31.25
+        },
+        "2 (Good)": {
+          "n": 344,
+          "left": 58,
+          "rate_pct": 16.86
+        },
+        "3 (Better)": {
+          "n": 893,
+          "left": 127,
+          "rate_pct": 14.22
+        },
+        "4 (Best)": {
+          "n": 153,
+          "left": 27,
+          "rate_pct": 17.65
+        }
+      }
+    },
+    {
+      "feature": "EducationField",
+      "chi2": 16.0247,
+      "dof": 5,
+      "p_value": 0.006773980139025212,
+      "significant_0_05": true,
+      "cramers_v": 0.0866,
+      "group_breakdown": {
+        "Human Resources": {
+          "n": 27,
+          "left": 7,
+          "rate_pct": 25.93
+        },
+        "Life Sciences": {
+          "n": 606,
+          "left": 89,
+          "rate_pct": 14.69
+        },
+        "Marketing": {
+          "n": 159,
+          "left": 35,
+          "rate_pct": 22.01
+        },
+        "Medical": {
+          "n": 464,
+          "left": 63,
+          "rate_pct": 13.58
+        },
+        "Other": {
+          "n": 82,
+          "left": 11,
+          "rate_pct": 13.41
+        },
+        "Technical Degree": {
+          "n": 132,
+          "left": 32,
+          "rate_pct": 24.24
+        }
+      }
+    },
+    {
+      "feature": "Department",
+      "chi2": 10.796,
+      "dof": 2,
+      "p_value": 0.004525606574479633,
+      "significant_0_05": true,
+      "cramers_v": 0.0774,
+      "group_breakdown": {
+        "Human Resources": {
+          "n": 63,
+          "left": 12,
+          "rate_pct": 19.05
+        },
+        "Research & Development": {
+          "n": 961,
+          "left": 133,
+          "rate_pct": 13.84
+        },
+        "Sales": {
+          "n": 446,
+          "left": 92,
+          "rate_pct": 20.63
+        }
+      }
+    },
+    {
+      "feature": "RelationshipSatisfaction",
+      "chi2": 5.2411,
+      "dof": 3,
+      "p_value": 0.15497244371052638,
+      "significant_0_05": false,
+      "cramers_v": 0.039,
+      "group_breakdown": {
+        "1 (Low)": {
+          "n": 276,
+          "left": 57,
+          "rate_pct": 20.65
+        },
+        "2 (Medium)": {
+          "n": 303,
+          "left": 45,
+          "rate_pct": 14.85
+        },
+        "3 (High)": {
+          "n": 459,
+          "left": 71,
+          "rate_pct": 15.47
+        },
+        "4 (Very High)": {
+          "n": 432,
+          "left": 64,
+          "rate_pct": 14.81
+        }
+      }
+    },
+    {
+      "feature": "Gender",
+      "chi2": 1.117,
+      "dof": 1,
+      "p_value": 0.29057244902890855,
+      "significant_0_05": false,
+      "cramers_v": 0.0089,
+      "group_breakdown": {
+        "Female": {
+          "n": 588,
+          "left": 87,
+          "rate_pct": 14.8
+        },
+        "Male": {
+          "n": 882,
+          "left": 150,
+          "rate_pct": 17.01
+        }
+      }
+    },
+    {
+      "feature": "Education",
+      "chi2": 3.074,
+      "dof": 4,
+      "p_value": 0.5455253376565949,
+      "significant_0_05": false,
+      "cramers_v": 0.0,
+      "group_breakdown": {
+        "1 (Below College)": {
+          "n": 170,
+          "left": 31,
+          "rate_pct": 18.24
+        },
+        "2 (College)": {
+          "n": 282,
+          "left": 44,
+          "rate_pct": 15.6
+        },
+        "3 (Bachelor)": {
+          "n": 572,
+          "left": 99,
+          "rate_pct": 17.31
+        },
+        "4 (Master)": {
+          "n": 398,
+          "left": 58,
+          "rate_pct": 14.57
+        },
+        "5 (Doctor)": {
+          "n": 48,
+          "left": 5,
+          "rate_pct": 10.42
+        }
+      }
+    },
+    {
+      "feature": "PerformanceRating",
+      "chi2": 0.0002,
+      "dof": 1,
+      "p_value": 0.9900745465934576,
+      "significant_0_05": false,
+      "cramers_v": 0.0,
+      "group_breakdown": {
+        "3 (Excellent)": {
+          "n": 1244,
+          "left": 200,
+          "rate_pct": 16.08
+        },
+        "4 (Outstanding)": {
+          "n": 226,
+          "left": 37,
+          "rate_pct": 16.37
+        }
+      }
+    }
+  ],
+  "numeric_mann_whitney_tests": [
+    {
+      "feature": "TotalWorkingYears",
+      "mean_stay": 11.863,
+      "mean_leave": 8.245,
+      "median_stay": 10.0,
+      "median_leave": 7.0,
+      "mann_whitney_p": 2.399569364798952e-14,
+      "welch_t_p": 1.1598167528069107e-11,
+      "significant_0_05": true,
+      "rank_biserial_r": -0.3117,
+      "cohens_d": -0.4718,
+      "pearson_r": -0.1711,
+      "spearman_r": -0.199
+    },
+    {
+      "feature": "MonthlyIncome",
+      "mean_stay": 6832.74,
+      "mean_leave": 4787.093,
+      "median_stay": 5204.0,
+      "median_leave": 3202.0,
+      "mann_whitney_p": 2.950830917288873e-14,
+      "welch_t_p": 4.4335886282860673e-13,
+      "significant_0_05": true,
+      "rank_biserial_r": -0.3113,
+      "cohens_d": -0.44,
+      "pearson_r": -0.1598,
+      "spearman_r": -0.1983
+    },
+    {
+      "feature": "YearsAtCompany",
+      "mean_stay": 7.369,
+      "mean_leave": 5.131,
+      "median_stay": 6.0,
+      "median_leave": 3.0,
+      "mann_whitney_p": 2.916191369956416e-13,
+      "welch_t_p": 2.2859051752725088e-07,
+      "significant_0_05": true,
+      "rank_biserial_r": -0.2979,
+      "cohens_d": -0.3686,
+      "pearson_r": -0.1344,
+      "spearman_r": -0.1904
+    },
+    {
+      "feature": "YearsInCurrentRole",
+      "mean_stay": 4.484,
+      "mean_leave": 2.903,
+      "median_stay": 3.0,
+      "median_leave": 2.0,
+      "mann_whitney_p": 4.429559530312778e-12,
+      "welch_t_p": 3.1873903722051327e-11,
+      "significant_0_05": true,
+      "rank_biserial_r": -0.2799,
+      "cohens_d": -0.442,
+      "pearson_r": -0.1605,
+      "spearman_r": -0.1806
+    },
+    {
+      "feature": "YearsWithCurrManager",
+      "mean_stay": 4.367,
+      "mean_leave": 2.852,
+      "median_stay": 3.0,
+      "median_leave": 2.0,
+      "mann_whitney_p": 1.8067542583144407e-11,
+      "welch_t_p": 1.185021900003063e-10,
+      "significant_0_05": true,
+      "rank_biserial_r": -0.272,
+      "cohens_d": -0.4297,
+      "pearson_r": -0.1562,
+      "spearman_r": -0.1754
+    },
+    {
+      "feature": "Age",
+      "mean_stay": 37.561,
+      "mean_leave": 33.608,
+      "median_stay": 36.0,
+      "median_leave": 32.0,
+      "mann_whitney_p": 5.304342075341702e-11,
+      "welch_t_p": 1.3797600649439802e-08,
+      "significant_0_05": true,
+      "rank_biserial_r": -0.2686,
+      "cohens_d": -0.4382,
+      "pearson_r": -0.1592,
+      "spearman_r": -0.1712
+    },
+    {
+      "feature": "DistanceFromHome",
+      "mean_stay": 8.916,
+      "mean_leave": 10.633,
+      "median_stay": 7.0,
+      "median_leave": 9.0,
+      "mann_whitney_p": 0.0023870470273627984,
+      "welch_t_p": 0.0041365119715114085,
+      "significant_0_05": true,
+      "rank_biserial_r": 0.124,
+      "cohens_d": 0.2124,
+      "pearson_r": 0.0779,
+      "spearman_r": 0.0792
+    },
+    {
+      "feature": "DailyRate",
+      "mean_stay": 812.504,
+      "mean_leave": 750.363,
+      "median_stay": 817.0,
+      "median_leave": 699.0,
+      "mann_whitney_p": 0.029004575546528265,
+      "welch_t_p": 0.03003953821029318,
+      "significant_0_05": true,
+      "rank_biserial_r": -0.0894,
+      "cohens_d": -0.1542,
+      "pearson_r": -0.0567,
+      "spearman_r": -0.057
+    },
+    {
+      "feature": "YearsSinceLastPromotion",
+      "mean_stay": 2.234,
+      "mean_leave": 1.945,
+      "median_stay": 1.0,
+      "median_leave": 1.0,
+      "mann_whitney_p": 0.0411791057847264,
+      "welch_t_p": 0.19865128276906294,
+      "significant_0_05": true,
+      "rank_biserial_r": -0.0803,
+      "cohens_d": -0.0898,
+      "pearson_r": -0.033,
+      "spearman_r": -0.0533
+    },
+    {
+      "feature": "TrainingTimesLastYear",
+      "mean_stay": 2.833,
+      "mean_leave": 2.624,
+      "median_stay": 3.0,
+      "median_leave": 2.0,
+      "mann_whitney_p": 0.04729570730410349,
+      "welch_t_p": 0.020363792126986923,
+      "significant_0_05": true,
+      "rank_biserial_r": -0.0775,
+      "cohens_d": -0.1619,
+      "pearson_r": -0.0595,
+      "spearman_r": -0.0518
+    },
+    {
+      "feature": "NumCompaniesWorked",
+      "mean_stay": 2.646,
+      "mean_leave": 2.941,
+      "median_stay": 2.0,
+      "median_leave": 1.0,
+      "mann_whitney_p": 0.24236505088116522,
+      "welch_t_p": 0.11633402601697646,
+      "significant_0_05": false,
+      "rank_biserial_r": 0.0467,
+      "cohens_d": 0.1183,
+      "pearson_r": 0.0435,
+      "spearman_r": 0.0305
+    },
+    {
+      "feature": "PercentSalaryHike",
+      "mean_stay": 15.231,
+      "mean_leave": 15.097,
+      "median_stay": 14.0,
+      "median_leave": 14.0,
+      "mann_whitney_p": 0.36551461755468617,
+      "welch_t_p": 0.6144300580581376,
+      "significant_0_05": false,
+      "rank_biserial_r": -0.0368,
+      "cohens_d": -0.0366,
+      "pearson_r": -0.0135,
+      "spearman_r": -0.0236
+    },
+    {
+      "feature": "MonthlyRate",
+      "mean_stay": 14265.779,
+      "mean_leave": 14559.308,
+      "median_stay": 14120.0,
+      "median_leave": 14618.0,
+      "mann_whitney_p": 0.5587480971526364,
+      "welch_t_p": 0.5653438280020341,
+      "significant_0_05": false,
+      "rank_biserial_r": 0.024,
+      "cohens_d": 0.0412,
+      "pearson_r": 0.0152,
+      "spearman_r": 0.0153
+    },
+    {
+      "feature": "HourlyRate",
+      "mean_stay": 65.952,
+      "mean_leave": 65.574,
+      "median_stay": 66.0,
+      "median_leave": 66.0,
+      "mann_whitney_p": 0.7976302912394753,
+      "welch_t_p": 0.7913500922193029,
+      "significant_0_05": false,
+      "rank_biserial_r": -0.0105,
+      "cohens_d": -0.0186,
+      "pearson_r": -0.0068,
+      "spearman_r": -0.0067
+    }
+  ]
+}

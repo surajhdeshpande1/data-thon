@@ -1,0 +1,16 @@
+experiment,model_family,cv_roc_auc_mean,cv_pr_auc_mean,oof_f1_at_opt
+"1. Raw (No FE, Unweighted)",LogisticRegression,0.8406,0.6534,0.6193
+"1. Raw (No FE, Unweighted)",XGBoost,0.8091,0.5966,0.5435
+"1. Raw (No FE, Unweighted)",LightGBM,0.8031,0.5678,0.526
+2. Engineered FE (Unweighted),LogisticRegression,0.8538,0.69,0.6253
+2. Engineered FE (Unweighted),XGBoost,0.8019,0.5971,0.5473
+2. Engineered FE (Unweighted),LightGBM,0.8033,0.6004,0.5469
+3. Engineered FE + Class Weights,LogisticRegression,0.8408,0.6489,0.5946
+3. Engineered FE + Class Weights,XGBoost,0.7939,0.5838,0.546
+3. Engineered FE + Class Weights,LightGBM,0.8028,0.5865,0.5378
+4. Engineered FE + SMOTE,LogisticRegression,0.8399,0.6341,0.5788
+4. Engineered FE + SMOTE,XGBoost,0.8132,0.6301,0.5801
+4. Engineered FE + SMOTE,LightGBM,0.8089,0.6182,0.5576
+5. Engineered FE + BorderlineSMOTE,LogisticRegression,0.844,0.6485,0.598
+5. Engineered FE + BorderlineSMOTE,XGBoost,0.8116,0.6139,0.5714
+5. Engineered FE + BorderlineSMOTE,LightGBM,0.809,0.6213,0.5707
