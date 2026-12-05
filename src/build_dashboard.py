@@ -1586,6 +1586,21 @@ function buildDefaultCohortSims() {{
   ];
 }}
 function resetCohortSims() {{ savedCohortSims = buildDefaultCohortSims(); renderCohortSims(); }}
+function loadCohortSim(idx) {{
+  const s = savedCohortSims[idx];
+  if (!s) return;
+  const r = s.rec;
+  document.getElementById('pName').value = s.label || r.name || 'Loaded Scenario';
+  document.getElementById('pRole').value = r.jr; document.getElementById('pDept').value = r.d;
+  document.getElementById('pOT').value = r.ot; document.getElementById('pTravel').value = r.bt;
+  document.getElementById('pMar').value = r.ms; document.getElementById('pAge').value = r.age;
+  document.getElementById('pInc').value = r.inc; document.getElementById('pLvl').value = r.lvl;
+  document.getElementById('pTen').value = r.ten; document.getElementById('pTot').value = r.twy;
+  document.getElementById('pStk').value = r.stk; document.getElementById('pJSat').value = r.js;
+  document.getElementById('pESat').value = r.es; document.getElementById('pWLBLblIn').value = r.wlb;
+  document.getElementById('pDist').value = r.dist; document.getElementById('pNumC').value = r.ncw;
+  runLivePredictor();
+}}
 function saveCohortSimulation() {{
   const rec = readCurrentCohortInputs();
   savedCohortSims.push({{label: rec.name, rec, prob: scoreRecord(rec).prob}});
@@ -1607,7 +1622,10 @@ function renderCohortSims() {{
     return `<div class="sim-card ${{isBest?'best':''}}">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;">
         <strong style="font-size:0.86rem;">${{s.label}}</strong>
-        <button class="btn" style="padding:1px 7px;font-size:0.72rem;" onclick="removeCohortSim(${{i}})">&times;</button>
+        <div style="display:flex;gap:4px;flex-shrink:0;">
+          <button class="btn" style="padding:1px 7px;font-size:0.72rem;" onclick="loadCohortSim(${{i}})" title="Load parameters into sliders">Load</button>
+          <button class="btn" style="padding:1px 7px;font-size:0.72rem;" onclick="removeCohortSim(${{i}})" title="Remove scenario">&times;</button>
+        </div>
       </div>
       <div style="font-size:1.45rem;font-weight:700;margin:6px 0;color:${{s.prob>=0.6?'var(--terracotta)':(s.prob<D.inference.threshold_f1_opt?'var(--sage)':'var(--ink)')}};">
         ${{(s.prob*100).toFixed(1)}}%

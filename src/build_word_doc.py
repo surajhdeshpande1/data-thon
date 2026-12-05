@@ -403,7 +403,7 @@ def build_word_doc() -> str:
     add_h1(doc, "2. Data Quality Audit, Caution Fields & Cleaning Workflow")
     qa = audit["quality_audit"]
     dc = qa["domain_consistency_checks"]
-    add_bullet(doc, "Missing Value Check: ", f"{qa['total_missing_values']} missing values across {qa['total_cells']:,} cells (0.00%). Even so, our sklearn pipeline includes SimpleImputer(strategy='median') fitted strictly inside training folds for production resilience.")
+    add_bullet(doc, "Missing Value Check: ", f"{qa['total_missing_values']} missing values across {qa['total_cells']:,} cells (0.00%). Even so, our production sklearn pipeline embeds IterativeImputer(estimator=BayesianRidge()) fitted strictly inside training folds so any incoming missing attributes in deployment are imputed predictively with zero data leakage.")
     add_bullet(doc, "Duplicate Integrity & Cross-Source Deduplication: ", f"{qa['exact_duplicate_rows']} exact duplicate rows, {qa.get('feature_space_duplicates_excl_id', 0)} feature-space collisions excluding ID, and {qa['duplicate_employee_numbers']} duplicate EmployeeNumbers after deduplicating 2,940 combined archive rows → 1,470 canonical records.")
     imp_bench = audit.get("predictive_imputation_benchmark", {})
     if imp_bench:
@@ -428,8 +428,38 @@ def build_word_doc() -> str:
         )
         add_figure(doc, "fig14_imputation_and_risk_tiers_pie.png", "Figure 14: Department Departure Donut Chart (Panel A), Out-of-Sample Predicted Risk Tiers Pie Chart across all 1,470 records (Panel B), and Predictive Missing-Value Imputation R² comparison showing MICE BayesianRidge outperforms Median across every field (Panel C).", width_in=6.6)
     add_bullet(doc, "Domain Consistency Invariants (All 5 Passed with 0 Violations): ", f"TotalWorkingYears < YearsAtCompany ({dc['TotalWorkingYears_lt_YearsAtCompany']}), YearsAtCompany < YearsInCurrentRole ({dc['YearsAtCompany_lt_YearsInCurrentRole']}), YearsAtCompany < YearsSinceLastPromotion ({dc['YearsAtCompany_lt_YearsSinceLastPromotion']}), YearsAtCompany < YearsWithCurrManager ({dc['YearsAtCompany_lt_YearsWithCurrManager']}), and Age - TotalWorkingYears < 14 ({dc['Age_minus_TotalWorkingYears_lt_14']}).")
-    add_bullet(doc, "Outliers & Skewness Handling: ", "Right-skewed distributions exist in YearsSinceLastPromotion (skew=1.98), YearsAtCompany (skew=1.76), MonthlyIncome (skew=1.37, 114 upper IQR values up to $19,999), and TotalWorkingYears (skew=1.12). Rather than dropping legitimate senior executives as 'outliers', we apply LogMonthlyIncome = log1p(MonthlyIncome) and StandardScaler fitted inside CV folds.")
     add_bullet(doc, "Why We Improved on IBM's Reference Notebook: ", "The reference employee-attrition.ipynb inside employee-attrition-aif360-master had 5 methodological gaps: (1) it dropped DailyRate, EducationField, HourlyRate, MonthlyRate, and RelationshipSatisfaction purely by intuition instead of statistical evidence; (2) it applied LabelEncoder to nominal roles like JobRole (creating false integer ordering 0 < 1 < ... < 8); (3) it ran mutual_info_classif and chi2 on the full 1,470 rows BEFORE splitting (feature-selection leakage); (4) it split sequentially via data_selected[0:1269] and tested on only 1 sample; (5) it evaluated only AdaBoost accuracy. Our pipeline eliminates ALL 5 flaws.")
+
+    add_h2(doc, "2.2 Quantitative Outlier Audit (1.5 × IQR), Skewness Analysis & Treatment Policy")
+    add_para(
+        doc,
+        "We audited every numeric variable using Tukey's standard 1.5 × IQR fence ([Q1 − 1.5·IQR, Q3 + 1.5·IQR]) alongside sample skewness (γ₁). Nine compensation, tenure, StockOption, and training variables contain valid high-end IQR flags, whereas all 14 remaining numeric/ordinal fields (Age, DailyRate, DistanceFromHome, HourlyRate, MonthlyRate, PercentSalaryHike, JobLevel, and all satisfaction ratings) exhibit 0 IQR outliers.",
+    )
+    out_rows = []
+    for col, info in sorted(qa["numeric_profile"].items(), key=lambda kv: (-kv[1]["iqr_outlier_count"], -abs(kv[1]["skewness"]))):
+        if info["iqr_outlier_count"] > 0 or abs(info["skewness"]) >= 1.0:
+            treat = "Retained + Log1p + StandardScaler" if col == "MonthlyIncome" else "Retained (Genuine Signal) + Fold-Scaled"
+            out_rows.append([
+                col,
+                f"{info['iqr_outlier_count']} ({info['iqr_outlier_count']/1470*100:.1f}%)",
+                f"{info['skewness']:+.2f}",
+                f"{info['min']:.0f} / {info['median']:.0f} / {info['max']:.0f}",
+                treat,
+            ])
+    add_styled_table(
+        doc,
+        ["Numeric Feature", "1.5×IQR Outliers", "Skewness", "Min / Median / Max", "Treatment & Modeling Policy"],
+        out_rows,
+        col_widths=[1.7, 1.05, 0.75, 1.3, 2.2],
+        font_size=8.1,
+    )
+    add_callout(
+        doc,
+        "Why We Retained All 114 MonthlyIncome & Career-Tenure 'Outliers' Instead of Trimming",
+        "Every flagged IQR observation passes all 5 logical career-timeline checks and represents authentic senior managers, directors, and long-tenured specialists (up to $19,999/mo and 40 total working years), NOT corrupt telemetry. Deleting or Winsorizing them would remove the very retention contrast between veteran leaders (lowest churn) and vulnerable early-career staff. Instead, we compress extreme right skewness via LogMonthlyIncome = log1p(MonthlyIncome), normalize pay relative to peers via IncomeToPeerMedianRatio fitted inside training folds, standardize with StandardScaler, and regularize coefficients with ElasticNet L1/L2 penalties (while tree ensembles naturally split on rank order rather than magnitude).",
+        border_hex="3B5978",
+        bg_hex="F3F6FA",
+    )
 
     # =========================================================================
     # SECTION 3: STATISTICAL HYPOTHESIS TESTS & EDA VISUALIZATIONS
@@ -555,9 +585,26 @@ def build_word_doc() -> str:
     doc.add_page_break()
 
     # =========================================================================
-    # SECTION 5: ML ALGORITHMS, MATHEMATICAL FOUNDATIONS & BENCHMARK RESULTS
+    # SECTION 5: LEARNING PARADIGM, ML ALGORITHMS & BENCHMARK RESULTS
     # =========================================================================
-    add_h1(doc, "5. Machine Learning Algorithms, Tuning & Comprehensive Evaluation")
+    add_h1(doc, "5. Learning Paradigms, ML Algorithms, Tuning & Evaluation")
+
+    add_h2(doc, "5.0 Learning Paradigm Architecture (Which Learning Type Powers Each Component?)")
+    learn_rows = [
+        ["Core Task: Attrition Prediction", "Supervised Binary Classification", "Labeled ground truth Attrition ∈ {Stay (0), Leave (1)}; learns calibrated log-odds risk weights minimizing cross-entropy on 80% stratified training data."],
+        ["Predictive Missing-Value Filling", "Iterative Supervised Regression (MICE)", "IterativeImputer(BayesianRidge()) treats each potentially missing column as a continuous regression target predicted from correlated covariates (Mean R² = 0.7305 vs −0.0757 Median)."],
+        ["Imbalance Ablation Baseline", "Unsupervised k-NN Oversampling (SMOTE)", "Tested Euclidean k-nearest neighbor synthetic minority generation inside CV folds; rejected for final Champion because interpolation blurred ordinal/categorical margins and raised Brier loss."],
+        ["Ensemble Layer (Stacking / Voting)", "Out-of-Fold Meta-Learning", "SLSQP Weighted Soft-Voting and an L2 Logistic Stacking meta-learner trained strictly on 5-fold out-of-fold probabilities across 5 diverse linear/tree/boosting learners."],
+        ["Fairness Mitigation Audit", "Cost-Sensitive Instance Reweighing", "Kamiran-Calders sample weighting balances P(Positive | Protected, Target) across Age <30 vs ≥30 without changing model inference inputs at test time."],
+        ["Why Not Pure Unsupervised / RL?", "Ruled Out by Problem Formulation", "K-Means/PCA ignores the departure label and clusters seniority instead of risk; Reinforcement Learning requires sequential trial interventions not present in a static cross-sectional HR snapshot."],
+    ]
+    add_styled_table(
+        doc,
+        ["Pipeline Component", "Learning Paradigm", "Exact Justification & Empirical Evidence"],
+        learn_rows,
+        col_widths=[1.75, 1.8, 3.45],
+        font_size=8.1,
+    )
 
     add_h2(doc, "5.1 Feature Engineering & Imbalance Strategy Ablation (5-Fold Stratified CV)")
     add_para(
@@ -742,8 +789,11 @@ def build_word_doc() -> str:
     add_bullet(doc, "Pillar 3 — First-Year Onboarding & Manager Coaching: ", "0–1 yr tenure staff depart at 34.9% (75/215) vs 8.1% for 11+ yrs. Institute 30/90/180-day stay interviews, peer buddy mentoring, and supportive manager coaching.")
     add_bullet(doc, "Pillar 4 — Equity & Pay-Band Benchmarking: ", "Employees with StockOptionLevel=0 leave at 24.4% (vs 7.6%–9.4% at Levels 1–2), and leavers earn substantially less across every Education tier ($3,202 vs $5,204 median). Conduct aggregate pay-band parity audits and broaden entry-level retention equity grants.")
 
-    add_h2(doc, "8.2 Interactive Dashboard & 5-Slide Presentation Deliverables")
-    add_bullet(doc, "Industry-Standard TalentPulse HR Analytics Portal with Guided Website Tour (dashboard/hr_attrition_dashboard.html): ", "Fully self-contained offline 6-view portal featuring a built-in 11-step Guided Tour ('Start Website Tour' button with spotlight highlights and auto-navigation), Dark/Light mode, interactive Donut & Pie charts, Pipeline Architecture diagram, Predictive Imputation benchmark chart, Age-vs-Income Scatter plot, Burnout Heatmap, interactive ROC/PR curves, live Threshold & ROI Simulator, exact-parity What-If Scenario Predictor with radial gauge, 6-axis Radar chart, and Fairness 4/5ths dashboard.")
+    add_h2(doc, "8.2 Neutral-Palette Sequential 7-Stage Portal, Multi-Simulation Lab & Deliverables")
+    add_bullet(doc, "Sequential 7-Stage Executive Portal with Guided Tour (dashboard/index.html & dashboard/hr_attrition_dashboard.html): ", "Redesigned in a calm, high-legibility neutral palette (warm ivory, slate ink, sage, terracotta, and muted indigo) structured as an ordered 7-stage judge walkthrough: (01) Data & Audit, (02) Statistical EDA & Composition Pies/Donuts, (03) Feature & Pipeline Ablations, (04) 15-Model Arena & ROC/PR Curves, (05) Multi-Simulation Lab, (06) SHAP XAI & Fairness Audit, and (07) Retention Strategy. Includes a 10-step 'Start Guided Tour' overlay that automatically steps through every stage with spotlight highlights, Prev/Next buttons, and keyboard navigation.")
+    add_bullet(doc, "Simulation Mode A — Cohort Scenario & Multi-Simulation Compare: ", "Runs exact-parity JavaScript inference matching our Python scikit-learn Champion weights (verified < 1e-5 probability error). Judges can adjust 16 workforce sliders (Role, OverTime, Travel, Marital Status, Age, Income, JobLevel, Tenure, TotalExperience, StockOptionLevel, Satisfaction, WLB, Distance, NumCompanies), inspect the live SVG radial risk gauge and signed log-odds waterfall drivers, apply 4 one-click Personas, and save unlimited scenarios side-by-side in comparison cards & bars—with one-click 'Load' back into sliders, 'Delete', and 'Reset 3 Defaults'.")
+    add_bullet(doc, "Simulation Mode B — 1,470-Employee Workforce Policy Simulator: ", "Applies macro HR policy levers simultaneously across ALL 1,470 embedded employee records—OverTime Relief (%), Monthly Pay Raise (%), Broadened Stock Grants (0 → 1), and Satisfaction (+1) Boost—computing Baseline vs. Simulated attrition rates, saved exits, department breakdowns, and multi-policy snapshot cards.")
+    add_bullet(doc, "Simulation Mode C — Decision Threshold & Intervention ROI Simulator: ", "Sweeps the classification probability cutoff (0.15–0.70) against Outreach Cost ($/employee), Intervention Success Rate (%), and Replacement Cost ($/retained employee) to output real-time TP/FP/FN/TN confusion counts, Precision/Recall/F1, Net Expected Savings ($), and saved threshold strategy comparisons.")
     add_bullet(doc, "Executed Jupyter Notebook (Employee_Attrition_Datathon_2026.ipynb): ", "Clean, executed end-to-end notebook with all printed tables and inline charts.")
     add_bullet(doc, "5-Slide Presentation (Deliverables/Datathon_2026_HR_Attrition_Presentation.pptx): ", "Follows the booklet's strict 5-slide outline with high-resolution figures.")
 
